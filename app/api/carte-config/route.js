@@ -93,6 +93,8 @@ export async function GET(request) {
             activable: c.activable !== false, couleur: c.couleur,
             dataset: c.dataset, code_col: c.code_col || 'code',
             geo_code_col: c.geo_code_col || 'code', valeur_col: c.valeur_col || '',
+            classes_methode: c.classes_methode || '', classes_nombre: Number(c.classes_nombre) || null,
+            seuils_manuels: c.seuils_manuels || '', palette: c.palette || '',
             contour: await resoudreContour(c.geojson_rid || c.dataset),
             source: await sourceDataset(CKAN, c.dataset),
           };

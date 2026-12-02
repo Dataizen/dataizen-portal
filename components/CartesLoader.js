@@ -8,6 +8,7 @@
 // Accessibilité (RGAA) : contrôles au clavier, aria-pressed.
 import { useEffect } from 'react';
 import { getSelection, setSelection, onSelection, getFiltre, onFiltre } from './territoireBus';
+import { classes as classesChoro, couleurs as couleursChoro } from '../lib/choro';
 
 const FONDS = {
   osm: {
@@ -242,12 +243,36 @@ async function ajouterChoroplethe(map, maplibregl, c, i, bounds, pilote) {
   const src = `ch${i}`;
   const vis = c.visible ? 'visible' : 'none';
   const teinte = c.couleur || '#2f5496';
+  // Classes et palette (payload 0.4.25). Sans réglage : dégradé continu historique,
+  // strictement inchangé pour les cartes existantes. Mêmes calculs que l'aperçu de
+  // légende de l'admin (lib/choro.js = copie conforme de dataizen-payload/src/lib/choro.ts).
+  const methode = c.classes_methode || '';
+  const palette = c.palette || '';
+  const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'fr';
+  const valeurs = gj.features.map((f) => f.properties._val).filter((v) => v != null);
+  let couleurVal;
+  let legende;
+  if (methode && methode !== 'continu') {
+    const cl = classesChoro(valeurs, methode, Number(c.classes_nombre) || 5, c.seuils_manuels || '', palette || 'teinte', teinte, lang);
+    const step = ['step', ['get', '_val'], cl[0].couleur];
+    for (let k = 1; k < cl.length; k++) step.push(cl[k].de, cl[k].couleur);
+    couleurVal = cl.length > 1 ? step : cl[0].couleur;
+    legende = { classes: cl };
+  } else if (palette && palette !== 'teinte') {
+    const cols = couleursChoro(palette, 7, teinte);
+    const interp = ['interpolate', ['linear'], ['get', '_val']];
+    cols.forEach((col, k) => interp.push(min + ((max - min) * k) / (cols.length - 1), col));
+    couleurVal = interp;
+    legende = { degrade: cols };
+  } else {
+    couleurVal = ['interpolate', ['linear'], ['get', '_val'], min, '#eef3f8', max, teinte];
+    legende = { degrade: ['#eef3f8', teinte] };
+  }
   map.addSource(src, { type: 'geojson', data: gj });
   map.addLayer({
     id: `${src}-fill`, type: 'fill', source: src, layout: { visibility: vis },
     paint: {
-      'fill-color': ['case', ['==', ['get', '_val'], null], '#e6e6e6',
-        ['interpolate', ['linear'], ['get', '_val'], min, '#eef3f8', max, teinte]],
+      'fill-color': ['case', ['==', ['get', '_val'], null], '#e6e6e6', couleurVal],
       'fill-opacity': 0.82,
     },
   });
@@ -301,19 +326,30 @@ async function ajouterChoroplethe(map, maplibregl, c, i, bounds, pilote) {
   map.on('mouseenter', `${src}-fill`, () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', `${src}-fill`, () => { map.getCanvas().style.cursor = ''; });
   etendreBounds(bounds, gj.features);
-  legendeChoro(map, c.label || valCol, min, max, teinte);
+  legendeChoro(map, c.label || valCol, min, max, legende);
   return c.label || `Choroplèthe ${i + 1}`;
 }
 
 // Légende dégradée d'une choroplèthe (min → max), en bas à droite de la carte.
-function legendeChoro(map, titre, min, max, teinte) {
+function legendeChoro(map, titre, min, max, legende) {
   const cont = map.getContainer();
   const el = document.createElement('div');
   el.className = 'dtz-legende-choro';
   const fmt = (n) => (Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 100) / 100);
-  el.innerHTML = `<div class="dtz-legende-titre">${esc(titre || '')}</div>`
-    + `<div class="dtz-legende-barre" style="background:linear-gradient(90deg,#eef3f8,${teinte})"></div>`
-    + `<div class="dtz-legende-bornes"><span>${fmt(min)}</span><span>${fmt(max)}</span></div>`;
+  let corps;
+  if (legende && legende.classes) {
+    // classes discrètes : une pastille par classe avec ses bornes
+    corps = '<ul class="dtz-legende-classes" style="list-style:none;margin:4px 0 0;padding:0">'
+      + legende.classes.map((k) => `<li style="display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.5">`
+        + `<span style="display:inline-block;width:18px;height:11px;border-radius:2px;background:${esc(k.couleur)};border:1px solid rgba(0,0,0,.15)"></span>`
+        + `<span>${esc(k.libelle)}</span></li>`).join('')
+      + '</ul>';
+  } else {
+    const stops = (legende && legende.degrade) || ['#eef3f8', '#2f5496'];
+    corps = `<div class="dtz-legende-barre" style="background:linear-gradient(90deg,${stops.map(esc).join(',')})"></div>`
+      + `<div class="dtz-legende-bornes"><span>${fmt(min)}</span><span>${fmt(max)}</span></div>`;
+  }
+  el.innerHTML = `<div class="dtz-legende-titre">${esc(titre || '')}</div>` + corps;
   cont.appendChild(el);
 }
 
