@@ -584,3 +584,9 @@ dl.glossaire dd { margin: 0 0 0.4rem; padding-left: 1rem; border-left: 2px solid
   opacity: 0.85;
 }
 .lang-toggle:hover, .lang-toggle:focus-visible { opacity: 1; }
+
+/* Identifiant de ressource copiable (fiche jeu de données) */
+.dtz-res-id code { font-size: 0.85em; background: rgba(0,0,0,0.05); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+.dtz-res-id .bouton-lien { background: none; border: 1px solid currentColor; border-radius: 4px; padding: 0 8px; font: inherit; font-size: 0.85em; color: var(--bleu, #1d3a5f); cursor: pointer; }
+.dtz-res-id .bouton-lien:hover, .dtz-res-id .bouton-lien:focus-visible { background: var(--bleu, #1d3a5f); color: #fff; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

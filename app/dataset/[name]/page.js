@@ -8,6 +8,7 @@ import { formatTaille, tailleDataset } from '../../../lib/format';
 import { suggestionsFromMapping } from '../../../lib/dolfin';
 import EditDataset from '../../../components/EditDataset';
 import CopyToGrist from '../../../components/CopyToGrist';
+import CopierId from '../../../components/CopierId';
 import UpdateResource from '../../../components/UpdateResource';
 import DataTable from '../../../components/DataTable';
 import ChargementIndicator from '../../../components/ChargementIndicator';
@@ -272,6 +273,7 @@ export default async function FicheDataset({ params }) {
               <> · <a href={`${CKAN_PUBLIC}/api/3/action/datastore_search?resource_id=${r.id}&limit=100`}>{t('dataset.datastoreApi')}</a></>
             )}
           </p>
+          <CopierId id={r.id} />
           {r.url_type === 'upload' && (!r.datastore_active || ['detecting', 'geometrizing', 'error'].includes(r.dtz_geo_status)) && (
             <ChargementIndicator resourceId={r.id} initialActive={r.datastore_active} />
           )}
