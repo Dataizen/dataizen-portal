@@ -75,6 +75,7 @@ function DsfrChrome({ site, logo, navPages, session, children, footer, footerPag
                 <div className="fr-header__tools-links session">
                   <SessionLinks session={session} lang={lang} />
                   <LangToggle current={lang} base={base} />
+                  <GpuStatus />
                 </div>
               </div>
             </div>
@@ -147,7 +148,7 @@ export default async function RootLayout({ children }) {
                 {site}
               </a>
               <Nav navPages={navPages} actualites={aDesActualites} lang={lang} />
-              <span className="session"><SessionLinks session={session} lang={lang} /><LangToggle current={lang} base={base} /></span>
+              <span className="session"><SessionLinks session={session} lang={lang} /><LangToggle current={lang} base={base} /><GpuStatus /></span>
             </header>
             <main id="contenu" role="main">{children}</main>
             <SiteFooter links={footerPages} text={footer} lang={lang} />
@@ -164,9 +165,14 @@ export default async function RootLayout({ children }) {
         <MenuA11y />
         <EmbedTools />
         <Assistant />
-        <GpuStatus />
         <UsageTracker />
         <CookieConsent />
+        {settings?.a11y_barre && (
+          // Barre de préférences d'accessibilité commune (public/a11y.js), activable par instance
+          // dans le back-office (Réglages du portail). Les admins ont en plus la vérification axe-core.
+          <script src="/a11y.js" defer
+                  {...(estAdmin ? { 'data-axe': '/vendor/axe/axe.min.js', 'data-axe-locale': `/vendor/axe/${lang}.json` } : {})} />
+        )}
         {settings?.custom_js && (
           <script dangerouslySetInnerHTML={{ __html: settings.custom_js }} />
         )}

@@ -36,9 +36,12 @@ export default function GpuStatus() {
   const e = etatGpu(s);
   if (!e) return null;
   return (
+    // Affiché dans l'en-tête, en haut à droite (à côté des liens de session) ; sur mobile,
+    // seule la pastille reste visible, le libellé est conservé pour les lecteurs d'écran.
     <span className={`dtz-gpu-badge dtz-gpu-${e.cle}`}
           title={t('gpu.badgeTitle')}>
-      {e.pastille} {t('gpu.' + e.cle)}
+      <span aria-hidden="true">{e.pastille}</span>
+      <span className="dtz-gpu-lib">{t('gpu.' + e.cle)}</span>
     </span>
   );
 }

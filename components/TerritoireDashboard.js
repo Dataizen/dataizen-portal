@@ -352,11 +352,12 @@ async function monter(el, maplibregl, echarts, t) {
       const c = document.createElement('button');
       c.type = 'button'; c.className = 'terr-cat-onglet'; c.textContent = lab;
       c.setAttribute('role', 'tab');
-      c.setAttribute('aria-pressed', String(t === themeCourant()));
+      // Onglets ARIA : état porté par aria-selected (aria-pressed est interdit sur role=tab).
+      c.setAttribute('aria-selected', String(t === themeCourant()));
       c.addEventListener('click', () => {
         if (themeCourant() !== t) S.metric = parTheme[t][0];
-        onglets.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
-        c.setAttribute('aria-pressed', 'true');
+        onglets.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', 'false'));
+        c.setAttribute('aria-selected', 'true');
         rendreActifs();
         majCarte();
       });

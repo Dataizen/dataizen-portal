@@ -9,6 +9,11 @@ RUN npm audit --omit=dev --audit-level=high || true
 COPY . .
 # DSFR auto-hébergé (aucun CDN) : servi sur /dsfr par le portail
 RUN mkdir -p public/dsfr && cp -r node_modules/@gouvfr/dsfr/dist/* public/dsfr/
+# axe-core auto-hébergé (vérification d'accessibilité à la demande des éditeurs, a11y.js)
+RUN mkdir -p public/vendor/axe && cp node_modules/axe-core/axe.min.js public/vendor/axe/ \
+ && cp node_modules/axe-core/locales/fr.json public/vendor/axe/fr.json \
+ && cp node_modules/axe-core/locales/pt_BR.json public/vendor/axe/pt.json \
+ && cp node_modules/axe-core/locales/da.json public/vendor/axe/da.json
 # Worker ESM de MapLibre v6 : le bundler Next ne l'émet pas (il résout une URL
 # /_next/static/chunks/maplibre-gl-worker.mjs inexistante -> « Worker failed to load »).
 # On sert le worker et son fichier shared sibling nous-mêmes, et CartesLoader/

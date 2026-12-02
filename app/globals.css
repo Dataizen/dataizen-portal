@@ -90,20 +90,19 @@ main p, main li { max-width: 78ch; }
 main .defilable p, main figure p, main .carte.pleine p { max-width: none; }
 footer.site { text-align: center; color: var(--texte-2); padding: 2rem; font-size: 0.85rem; }
 
-/* indicateur d'état du GPU souverain : badge discret en bas à gauche (à l'opposé
-   du bouton assistant), visible de tous. .dtz-gpu-control = version encadrée admin. */
-.dtz-gpu-badge { position: fixed; left: 1rem; bottom: 1rem; z-index: 900;
-  background: #fff; border: 1px solid var(--bordure, #d9e0e6); border-radius: 999px;
-  padding: 0.25rem 0.7rem; font-size: 0.78rem; color: var(--texte-2, #556);
-  box-shadow: 0 1px 4px rgba(16, 30, 54, 0.08); opacity: 0.85; }
-.dtz-gpu-badge:hover { opacity: 1; }
+/* indicateur d'état du GPU souverain : pastille dans l'en-tête, en haut à droite (à côté des liens
+   de session), visible de tous. .dtz-gpu-control = version encadrée admin. */
+.dtz-gpu-badge { display: inline-flex; align-items: center; gap: 0.3rem; margin-left: 0.6rem;
+  padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.75rem; white-space: nowrap; vertical-align: middle;
+  color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.4); }
+body.dsfr .dtz-gpu-badge { color: #3a3a3a; background: #fff; border-color: #ddd; }
 .dtz-gpu-marche { border-color: #b7e0c0; }
 .dtz-gpu-demarre { border-color: #ffe0a3; }
 .dtz-gpu-control { margin: 0 0 1rem; }
-/* mobile : on garde le badge visible (plus compact), remonté pour ne pas être caché
-   par le bandeau cookies en bas de l'écran */
+/* mobile : seule la pastille reste visible (libellé masqué visuellement, lu par les lecteurs d'écran) */
 @media (max-width: 640px) {
-  .dtz-gpu-badge { left: 0.5rem; bottom: 0.5rem; font-size: 0.72rem; padding: 0.2rem 0.55rem; opacity: 0.95; }
+  .dtz-gpu-badge { padding: 0.1rem 0.35rem; }
+  .dtz-gpu-lib { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 /* bandeau d'aperçu d'un brouillon (oeil Directus, admin connecté) */
@@ -304,7 +303,7 @@ body:has(.dtz-embed) > main { padding: 0; margin: 0; max-width: none; }
   border-bottom: 1px solid var(--bordure); }
 .terr-cat-onglet { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em;
   padding: 0.28rem 0.7rem; color: var(--texte-2); }
-.terr-cat-onglet[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.terr-cat-onglet[aria-selected="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
 /* indicateurs de la seule catégorie active */
 .terr-metrique-actif { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .terr-grille { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem; align-items: stretch; }
@@ -590,3 +589,4 @@ dl.glossaire dd { margin: 0 0 0.4rem; padding-left: 1rem; border-left: 2px solid
 .dtz-res-id .bouton-lien { background: none; border: 1px solid currentColor; border-radius: 4px; padding: 0 8px; font: inherit; font-size: 0.85em; color: var(--bleu, #1d3a5f); cursor: pointer; }
 .dtz-res-id .bouton-lien:hover, .dtz-res-id .bouton-lien:focus-visible { background: var(--bleu, #1d3a5f); color: #fff; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+

@@ -14,6 +14,7 @@
     "@uppy/dashboard": "^4.3.0",
     "@uppy/locales": "^4.5.0",
     "@uppy/tus": "^4.2.0",
+    "axe-core": "4.10.3",
     "maplibre-gl": "6.15.0",
     "next": "15.5.28",
     "pg": "^8.13.1",
