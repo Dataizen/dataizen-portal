@@ -1,7 +1,7 @@
 import { getPage, getPagePreview, renderContent, renderBlocs, getThematiques } from '../../../lib/directus';
 import { getSession, isAdmin } from '../../../lib/session';
 import { assetUrl } from '../../../lib/themes';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import RapportLayout from '../../../components/RapportLayout';
 import { t } from '../../../lib/i18n';
 
@@ -9,6 +9,11 @@ export const dynamic = 'force-dynamic';
 
 export default async function PageEditoriale({ params }) {
   const { slug } = await params;
+  // L'ancienne page « aide » (contenu repris de Directus, lien « Aide : construire le
+  // portail » du pied de page) est remplacée par l'aide intégrée et illustrée du
+  // back-office : on y redirige (connexion SSO demandée si besoin).
+  const admin = process.env.NEXT_PUBLIC_ADMIN_URL || '';
+  if (slug === 'aide' && admin) redirect(`${admin.replace(/\/$/, '')}/admin/aide`);
   let page = await getPage(slug);
   const session = await getSession();
   const estAdmin = !!(session && isAdmin(session));
