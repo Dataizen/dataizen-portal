@@ -193,7 +193,7 @@ export default function ProtoApp() {
         <nav className="themes">
           {TH.map((x, i) => (
             <div key={x.id} className={`th ${x.id === S.th ? 'on' : ''} ${x.soon ? 'soon' : ''}`} onClick={() => setTheme(x.id)} title={x.soon ? 'À venir' : 'Thème ' + x.l}>
-              {i < 9 && <kbd>{i + 1}</kbd>}<i />{x.l}{x.soon && <em> bientôt</em>}
+              {i < 9 && <kbd>{i + 1}</kbd>}<i />{x.l}
             </div>
           ))}
         </nav>
@@ -260,14 +260,16 @@ export default function ProtoApp() {
 // --- Recherche de territoire (input + datalist) ------------------------------
 function TerrSearch({ lvl, t, onPick }) {
   const ref = useRef(null);
-  useEffect(() => { if (ref.current && document.activeElement !== ref.current) ref.current.value = G.names(lvl)[t]; }, [lvl, t]);
+  const nameRef = useRef('');
+  nameRef.current = G.names(lvl)[t];
+  useEffect(() => { if (ref.current && document.activeElement !== ref.current) ref.current.value = nameRef.current; }, [lvl, t]);
   const commit = (v) => { let r = G.lookup(v); if (!r) { const i = G.findByName(lvl, v); if (i >= 0) r = [lvl, i]; } if (r) { ref.current.blur(); onPick(r[0], r[1], r[0] === lvl ? 'terr' : 'search'); } };
   return (
     <label className="terr">
       <span className="q">⌕</span>
-      <input ref={ref} list="ici-terrs" defaultValue={G.names(lvl)[t]} placeholder="Commune, EPCI, SCOT…"
+      <input ref={ref} list="ici-terrs" defaultValue={nameRef.current} placeholder="Commune, EPCI, SCOT…"
         onFocus={(e) => { e.target.value = ''; }} onChange={(e) => commit(e.target.value)}
-        onBlur={(e) => { setTimeout(() => { if (document.activeElement !== e.target) e.target.value = G.names(lvl)[t]; }, 150); }} />
+        onBlur={(e) => { setTimeout(() => { if (document.activeElement !== e.target) e.target.value = nameRef.current; }, 150); }} />
       <datalist id="ici-terrs">{G.allOptions().map((o, i) => <option key={i} value={o} />)}</datalist>
     </label>
   );
@@ -648,7 +650,7 @@ const CSS = `
   font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
 .ici-app *{box-sizing:border-box}
 .ici-app .booting{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);background:var(--bg)}
-.ici-app .app{width:100%;height:100%;display:grid;grid-template-rows:52px 58px 1fr;background:var(--bg);position:relative}
+.ici-app .app{width:100%;height:calc(100% - 52px);display:grid;grid-template-rows:52px 50px 1fr;background:var(--bg);position:relative}
 .ici-app .hd{display:flex;align-items:center;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
 .ici-app .logo{font-weight:800;font-size:18px;letter-spacing:.02em;color:var(--accent);white-space:nowrap}
 .ici-app .logo small{font-weight:500;color:var(--ink2);font-size:12px;margin-left:6px}
@@ -670,7 +672,6 @@ const CSS = `
 .ici-app .th.on{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
 .ici-app .th.on i{background:var(--accent-soft)}.ici-app .th.on i::after{border-color:var(--accent)}
 .ici-app .th.soon{opacity:.5}
-.ici-app .th.soon em{font-style:normal;font-size:10px;background:#eee;padding:0 5px;border-radius:4px}
 .ici-app .th kbd{position:absolute;top:3px;right:6px;font-size:9px;color:#aaa;font-family:inherit}
 .ici-app .body{display:grid;grid-template-columns:minmax(0,1fr) 410px;min-height:0}
 .ici-app .main{display:flex;flex-direction:column;min-height:0;padding:14px 18px 10px}
@@ -763,9 +764,9 @@ const CSS = `
 .ici-app .strip .rail{position:absolute;left:0;right:0;top:14px;height:4px;background:#f0e2cf;border-radius:2px}
 .ici-app .strip .mk{position:absolute;top:6px;width:2px;height:20px}
 .ici-app .strip .lbl{position:absolute;top:-2px;font-size:10px;color:var(--accent);transform:translateX(-50%);white-space:nowrap;cursor:pointer;text-decoration:underline}
-.ici-app .mapbox{border:1px solid var(--line);border-radius:var(--r);padding:6px;position:relative;background:#fbfbf9;flex:1 1 auto;min-height:280px;display:flex;flex-direction:column}
+.ici-app .mapbox{border:1px solid var(--line);border-radius:var(--r);padding:6px;position:relative;background:#fbfbf9;flex:1 1 auto;min-height:200px;display:flex;flex-direction:column}
 .ici-app .mapbox .t{font-size:11px;color:var(--ink2);margin:0 0 4px 4px;flex:0 0 auto}
-.ici-app .mapfill{flex:1 1 auto;min-height:210px;position:relative}
+.ici-app .mapfill{flex:1 1 auto;min-height:150px;position:relative}
 .ici-app .hist{display:flex;align-items:flex-end;gap:2px;height:30px;margin-top:6px}
 .ici-app .hist b{flex:1;border-radius:2px 2px 0 0}
 .ici-app .hist-l{display:flex;justify-content:space-between;font-size:10px;color:var(--ink2)}
