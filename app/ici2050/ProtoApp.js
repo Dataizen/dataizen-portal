@@ -720,7 +720,7 @@ const CSS = `
 .ici-app .hbar{display:flex;height:34px;border-radius:5px;overflow:hidden;gap:2px;margin-bottom:3px}
 .ici-app .hbar>div{position:relative;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap;cursor:pointer}
 .ici-app .hbar>div span{position:relative;z-index:2;text-shadow:0 1px 1px rgba(0,0,0,.35);padding:0 4px;overflow:hidden;text-overflow:ellipsis}
-.ici-app .hbar>div .x{position:absolute;left:0;bottom:0;top:0;background:repeating-linear-gradient(135deg,rgba(225,0,15,.85),rgba(225,0,15,.85) 3px,rgba(225,0,15,.5) 3px,rgba(225,0,15,.5) 6px);z-index:1}
+.ici-app .hbar>div .x{position:absolute;left:0;bottom:0;top:0;background:repeating-linear-gradient(135deg,rgba(225,0,15,.5) 0,rgba(225,0,15,.5) 2px,transparent 2px,transparent 6px);z-index:1}
 .ici-app .hbar>div.sel{box-shadow:inset 0 0 0 3px var(--focus)}.ici-app .hbar>div:hover{box-shadow:inset 0 0 0 3px var(--accent)}
 .ici-app .hbar.ref{height:8px;opacity:.5;filter:grayscale(1)}
 .ici-app .hbar.ref>div{font-size:0}
