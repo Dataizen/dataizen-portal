@@ -106,7 +106,7 @@ export async function initGeo() {
   return true;
 }
 const realKey = (lvl, i) => (lvl === 'scot' || lvl === 'tsf') ? norm(GEO[lvl].names[i]) : String(GEO[lvl].feats[i].properties.code);
-// Flux O-D : { out:[[nom,flux]...], in:[[nom,flux]...] } pour le territoire, ou null (ex. commune)
+// Flux O-D : { out:[[nom,flux]...], in:[[nom,flux]...] } pour le territoire, ou null (niveau sans flux : région, département)
 export function fluxOD(lvl, i) { if (!FLUXOD || !FLUXOD[lvl]) return null; return (FLUXOD[lvl].top || {})[realKey(lvl, i)] || null; }
 export const centroidOf = (lvl, i) => GEO && GEO[lvl] && GEO[lvl].cent[i];
 export const hasFlux = (lvl) => !!(FLUXOD && FLUXOD[lvl] && FLUXOD[lvl].mat);

@@ -14,20 +14,8 @@ function arc(a, b, bend = 0.2, steps = 28) {
   for (let t = 0; t <= steps; t++) { const u = t / steps, v = 1 - u; pts.push([v * v * a[0] + 2 * v * u * cx + u * u * b[0], v * v * a[1] + 2 * v * u * cy + u * u * b[1]]); }
   return pts;
 }
-// Cap (° depuis le nord, horaire) de p0 -> p1
-function bearing(p0, p1) { return Math.atan2(p1[0] - p0[0], p1[1] - p0[1]) * 180 / Math.PI; }
-function hexRGB(h) { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
-// Icône flèche (triangle plein pointant vers le haut/nord) dans la couleur voulue
-function arrowIcon(hex) {
-  const W = 20, H = 20, cx = (W - 1) / 2, d = new Uint8Array(W * H * 4), [r, g, b] = hexRGB(hex);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const halfw = (y / (H - 1)) * (cx + 0.5); if (Math.abs(x - cx) <= halfw) { const i = (y * W + x) * 4; d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255; } }
-  return { width: W, height: H, data: d };
-}
 function flowsFC(flows) {
   return { type: 'FeatureCollection', features: (flows || []).map((f, i) => ({ type: 'Feature', properties: { w: f.w, i }, geometry: { type: 'LineString', coordinates: arc(f.from, f.to) } })) };
-}
-function headsFC(flows) {
-  return { type: 'FeatureCollection', features: (flows || []).map((f, i) => { const pts = arc(f.from, f.to); const m = Math.floor(pts.length / 2); return { type: 'Feature', properties: { w: f.w, rot: bearing(pts[m - 1], pts[m + 1]) }, geometry: { type: 'Point', coordinates: pts[m] } }; }) };
 }
 
 function couleurDe(v, cls) {
@@ -84,12 +72,9 @@ export default function CarteChoro({ data, values, colors, selected, compare, on
         map.addLayer({ id: 'line', type: 'line', source: 't', paint: { 'line-color': '#fff', 'line-width': 0.5 } });
         map.addLayer({ id: 'cmp', type: 'line', source: 't', paint: { 'line-color': '#2e8b57', 'line-width': 2.5 }, filter: ['==', ['get', 'i'], P.compare == null ? -1 : P.compare] });
         map.addLayer({ id: 'sel', type: 'line', source: 't', paint: { 'line-color': '#e1000f', 'line-width': 3 }, filter: ['==', ['get', 'i'], P.selected == null ? -1 : P.selected] });
-        // Flux (arcs + têtes de flèche)
+        // Flux (arcs seuls, sans tête de flèche : le sens est donné par le choix entrants/sortants)
         map.addSource('flows', { type: 'geojson', data: flowsFC(P.flows) });
-        map.addSource('flowheads', { type: 'geojson', data: headsFC(P.flows) });
         map.addLayer({ id: 'flowline', type: 'line', source: 'flows', layout: { 'line-cap': 'round' }, paint: { 'line-color': P.flowColor, 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['get', 'w'], 0, 1.4, 1, 7] } });
-        const icon = `fa_${P.flowColor}`; if (!map.hasImage(icon)) map.addImage(icon, arrowIcon(P.flowColor));
-        map.addLayer({ id: 'flowhead', type: 'symbol', source: 'flowheads', layout: { 'icon-image': icon, 'icon-rotate': ['get', 'rot'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': ['interpolate', ['linear'], ['get', 'w'], 0, 0.5, 1, 1] } });
         try { map.fitBounds(bounds(maplibregl, P.data), { padding: 10, animate: false }); } catch { /* ignore */ }
         dataKey.current = P.data;
         const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
@@ -136,11 +121,9 @@ export default function CarteChoro({ data, values, colors, selected, compare, on
   useEffect(() => {
     const map = mapRef.current; if (!map) return;
     const apply = () => {
-      const sf = map.getSource('flows'), sh = map.getSource('flowheads'); if (!sf || !sh) return;
-      sf.setData(flowsFC(flows)); sh.setData(headsFC(flows));
-      const icon = `fa_${flowColor}`; if (!map.hasImage(icon)) map.addImage(icon, arrowIcon(flowColor));
+      const sf = map.getSource('flows'); if (!sf) return;
+      sf.setData(flowsFC(flows));
       if (map.getLayer('flowline')) map.setPaintProperty('flowline', 'line-color', flowColor);
-      if (map.getLayer('flowhead')) map.setLayoutProperty('flowhead', 'icon-image', icon);
     };
     if (map.isStyleLoaded() && map.getSource('flows')) apply(); else map.once('idle', apply);
   }, [flows, flowColor]);

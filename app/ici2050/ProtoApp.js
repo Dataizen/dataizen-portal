@@ -314,10 +314,10 @@ function Tile({ tile, q, S, onFocus }) {
 }
 
 // Flux domicile-travail : top territoires d'origine (actifs entrants) ou de destination (résidents sortants)
-// Cliquer la tuile focalise l'indicateur de direction (la carte montre alors les flèches correspondantes).
+// Cliquer la tuile focalise l'indicateur de direction (la carte montre alors les arcs de flux correspondants).
 function TileFlux({ tile, S, onFocus }) {
   const data = G.fluxOD(S.lvl, S.t);
-  if (!data) return <div style={{ padding: '14px 4px', fontSize: 13, color: '#8a8f98' }}>Flux domicile-travail disponibles aux niveaux EPCI, SCOT et TSF.</div>;
+  if (!data) return <div style={{ padding: '14px 4px', fontSize: 13, color: '#8a8f98' }}>Flux domicile-travail disponibles aux niveaux commune, EPCI, SCOT et TSF.</div>;
   const dir = tile.dir || 'out';
   const list = data[dir] || [];
   if (!list.length) return <div style={{ padding: '14px 4px', fontSize: 13, color: '#8a8f98' }}>Aucun flux significatif.</div>;
@@ -492,7 +492,7 @@ function FocusMap({ S, k, setTerr }) {
     const mx = Math.max(...fl.map((x) => x.f), 1);
     return fl.map((x) => ({ from: dir === 'out' ? self : x.c, to: dir === 'out' ? x.c : self, w: x.f / mx }));
   }, [isFlux, k, S.lvl, S.t]);
-  const ttl = isFlux ? `${IND[k].l} · flèches depuis ${G.short(G.names(S.lvl)[S.t])}` : k ? `${IND[k].l}, ${G.LVLS[S.lvl].l} de BFC, ${S.y}` : 'Territoires de BFC';
+  const ttl = isFlux ? `${IND[k].l} · flux depuis ${G.short(G.names(S.lvl)[S.t])}` : k ? `${IND[k].l}, ${G.LVLS[S.lvl].l} de BFC, ${S.y}` : 'Territoires de BFC';
   return (
     <div className="mapbox">
       <div className="t">{ttl} · clic = choisir un territoire</div>
@@ -516,13 +516,13 @@ function Hist({ values, k }) {
 }
 function FocusPanel({ S, q, onFocus, setTerr, pick, openSel }) {
   const Gn = G.names(S.lvl);
-  // Indicateur de flux demandé à un niveau sans donnée (commune) : message propre + remontée
+  // Indicateur de flux demandé à un niveau sans donnée (région, département) : message propre + redirection
   if (q && !q.soon && (S.f === 'flux_out' || S.f === 'flux_in') && !G.hasFlux(S.lvl)) {
     return (
       <>
         <div className="top"><span className="kicker" style={{ color: 'var(--ink2)' }}>{IND[S.f].l}</span></div>
         <h2>{Gn[S.t]}</h2>
-        <div className="none">Flux domicile-travail non disponibles à l'échelle communale. Remontez à un EPCI, un SCoT ou un TSF pour les afficher.</div>
+        <div className="none">Flux domicile-travail disponibles aux échelles commune, EPCI, SCoT et TSF. Choisissez l'un de ces niveaux pour les afficher.</div>
         <Relations S={S} pick={pick} openSel={openSel} />
         <FocusMap S={S} k={null} setTerr={setTerr} />
       </>
