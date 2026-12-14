@@ -64,6 +64,12 @@ export async function POST(request) {
       { key: 'depose_par', value: session.email },
       ...(session.name ? [{ key: 'depose_par_nom', value: session.name }] : []),
       { key: 'depose_via', value: `portail ${instanceOrg}` },
+      // Choix de l'assistant géo (volet A) : la chaîne CKAN produira une ressource web
+      // dérivée (WGS84, simplifiée) au niveau demandé. La source reste inchangée.
+      ...(values.geo_normalize === '1' ? [
+        { key: 'geo_normalize', value: '1' },
+        { key: 'geo_simplify', value: String(values.geo_simplify || '8%').slice(0, 8) },
+      ] : []),
       ...valuesToExtras(values),
     ],
   });

@@ -7,6 +7,7 @@
 // client et envoyés au service RAG qui propose titre, description, mots-clés.
 import { useState, useRef, useEffect } from 'react';
 import ResumableFile from './ResumableFile';
+import GeoAssist from './GeoAssist';
 import { useT } from './I18nProvider';
 import { fieldLabel, fieldPlaceholder, optionLabel } from '../lib/metadata';
 
@@ -38,6 +39,7 @@ export default function DepositForm({ admin, organizations, instanceOrg, license
     depositor?.email && fields.some((f) => f.key === 'point_de_contact')
       ? { point_de_contact: depositor.email } : {});
   const [parsed, setParsed] = useState(null); // { columns, sample, filename }
+  const [geo, setGeo] = useState(null); // { text, name } pour l'assistant geo
   const [aiBusy, setAiBusy] = useState(false);
   const [aiMsg, setAiMsg] = useState('');
   const [msg, setMsg] = useState('');
@@ -51,7 +53,18 @@ export default function DepositForm({ admin, organizations, instanceOrg, license
 
   // Appelé quand un fichier est déposé dans Uppy : pré-remplissage IA pour les CSV.
   async function onFileSelected(blob, name) {
-    setParsed(null); setAiMsg('');
+    setParsed(null); setAiMsg(''); setGeo(null);
+    // Fichier geographique GeoJSON : assistant de normalisation (CRS, simplification).
+    if (/\.(geojson|json)$/i.test(name || '')) {
+      try {
+        if (blob.size > 80 * 1024 * 1024) { setAiMsg(t('geo.assist.too_big')); return; }
+        const text = await blob.text();
+        if (/"FeatureCollection"/.test(text.slice(0, 5000)) || /"features"\s*:/.test(text.slice(0, 200000))) {
+          setGeo({ text, name });
+        }
+      } catch { /* illisible cote client */ }
+      return;
+    }
     if (!/\.(csv|tsv|txt)$/i.test(name || '')) {
       setAiMsg(t('deposit.msg_ai_csv_only'));
       return;
@@ -189,6 +202,7 @@ export default function DepositForm({ admin, organizations, instanceOrg, license
         </button>{' '}
         <span className="meta">{aiMsg}</span>
       </p>
+      {geo && <GeoAssist geojsonText={geo.text} filename={geo.name} />}
       <p className="meta">{t('deposit.or_url')}</p>
       <input name="resource_url" type="url" placeholder="https://…" />
 
