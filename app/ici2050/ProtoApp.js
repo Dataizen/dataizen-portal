@@ -12,6 +12,7 @@ import {
 import * as G from './geo';
 import CarteChoro from './CarteChoro';
 import { exporterNoeud, pleinEcran, slug } from './export';
+import { ThemeIcon } from './icons';
 
 // --- ECharts (auto-hébergé /echarts/echarts.min.js) --------------------------
 function loadECharts() {
@@ -197,7 +198,7 @@ export default function ProtoApp() {
         <nav className="themes">
           {TH.map((x, i) => (
             <div key={x.id} className={`th ${x.id === S.th ? 'on' : ''} ${x.soon ? 'soon' : ''}`} onClick={() => setTheme(x.id)} title={x.soon ? 'À venir' : 'Thème ' + x.l}>
-              {i < 9 && <kbd>{i + 1}</kbd>}<i />{x.l}
+              {i < 9 && <kbd>{i + 1}</kbd>}<ThemeIcon id={x.id} />{x.l}
             </div>
           ))}
         </nav>
@@ -682,10 +683,11 @@ const CSS = `
 .ici-app .ibtn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px;color:var(--ink2);cursor:pointer;white-space:nowrap}
 .ici-app .themes{display:flex;align-items:stretch;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
 .ici-app .th{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 14px;font-size:12px;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent;min-width:92px}
-.ici-app .th i{width:22px;height:22px;border-radius:6px;background:#e9e9e4;display:block;position:relative}
-.ici-app .th i::after{content:"";position:absolute;inset:6px;border:2px solid #9a9da2;border-radius:3px}
+.ici-app .th .tpic{width:22px;height:22px;display:block;flex:none;color:inherit}
+.ici-app .th .tpic-fallback{border-radius:6px;background:#e9e9e4;position:relative}
+.ici-app .th .tpic-fallback::after{content:"";position:absolute;inset:6px;border:2px solid #9a9da2;border-radius:3px}
 .ici-app .th.on{background:var(--accent);color:#fff;font-weight:700;border-bottom-color:var(--accent)}
-.ici-app .th.on i{background:rgba(255,255,255,.22)}.ici-app .th.on i::after{border-color:#fff}
+.ici-app .th.on .tpic-fallback{background:rgba(255,255,255,.22)}.ici-app .th.on .tpic-fallback::after{border-color:#fff}
 .ici-app .th.on kbd{color:rgba(255,255,255,.7)}
 .ici-app .th.soon{opacity:.5}
 .ici-app .th kbd{position:absolute;top:3px;right:6px;font-size:9px;color:#aaa;font-family:inherit}
