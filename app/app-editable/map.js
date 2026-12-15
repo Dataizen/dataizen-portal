@@ -69,6 +69,8 @@ export function buildQuestion(q, codeById, stableIds) {
     id: stableIds ? `q${pid}` : (slug(q.question) || `q${pid}`),
     pid, l: q.question,
     years: years.length ? years : [2021], proj, focus,
-    cols: '1fr 1fr', src: q.source || undefined, tiles,
+    cols: '1fr 1fr', src: q.source || undefined,
+    reading: q.texte_lecture || undefined, // tokens {code} résolus par le moteur (subReading)
+    tiles,
   };
 }

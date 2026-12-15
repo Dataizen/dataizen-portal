@@ -72,6 +72,15 @@ const enc = (st) => '#' + new URLSearchParams({ lvl: st.lvl, t: st.t, th: st.th,
 function nearYear(q, y) { if (!q.years) return 0; if (q.years.includes(y)) return y; const obs = q.years.filter((v) => !q.proj || v < q.proj); return obs.reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a, obs[obs.length - 1]); }
 
 // =============================================================================
+// Texte de lecture : remplace chaque {code} par la valeur de l'indicateur pour le territoire
+// affiché (part % si l'indicateur appartient à un groupe, valeur brute sinon), formatée.
+// Un code inconnu est laissé tel quel, pour que l'éditeur repère sa faute de frappe.
+function subReading(text, S) {
+  return String(text).replace(/\{([a-zA-Z0-9_]+)\}/g, (m, code) => {
+    try { return IND[code] ? G.fmt(code, G.val(code, S.lvl, S.t, S.y)) : m; } catch (e) { return m; }
+  });
+}
+
 export default function ProtoApp({ config } = {}) {
   // Config injectable : /app-editable passe la config dérivée de Payload ; /app (sans
   // prop) revient à la config statique. Appliqué avant tout rendu des enfants (useMemo
@@ -233,7 +242,7 @@ export default function ProtoApp({ config } = {}) {
                                 <Tile tile={tl} q={q} S={S} onFocus={setFocus} />
                               </div>
                             ))}
-                            {q.reading && <div className="reading" style={{ gridColumn: '1/-1' }}><b>Lecture.</b> {q.reading}</div>}
+                            {q.reading && <div className="reading" style={{ gridColumn: '1/-1' }}><b>Lecture.</b> {subReading(q.reading, S)}</div>}
                           </div>
                           <div className="vsrc">Source : {t.src || 'à venir'} · {q.real ? 'données réelles extraites de l\'historique' : ['population', 'revenus', 'emplois', 'energie', 'logements', 'artificialisation'].includes(t.id) ? 'données réelles extraites de l\'historique où disponibles, sinon illustratives' : 'valeurs illustratives'}</div>
                         </div>
