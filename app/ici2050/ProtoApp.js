@@ -667,8 +667,9 @@ const CSS = `
 .ici-app .th{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 14px;font-size:12px;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent;min-width:92px}
 .ici-app .th i{width:22px;height:22px;border-radius:6px;background:#e9e9e4;display:block;position:relative}
 .ici-app .th i::after{content:"";position:absolute;inset:6px;border:2px solid #9a9da2;border-radius:3px}
-.ici-app .th.on{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
-.ici-app .th.on i{background:var(--accent-soft)}.ici-app .th.on i::after{border-color:var(--accent)}
+.ici-app .th.on{background:var(--accent);color:#fff;font-weight:700;border-bottom-color:var(--accent)}
+.ici-app .th.on i{background:rgba(255,255,255,.22)}.ici-app .th.on i::after{border-color:#fff}
+.ici-app .th.on kbd{color:rgba(255,255,255,.7)}
 .ici-app .th.soon{opacity:.5}
 .ici-app .th kbd{position:absolute;top:3px;right:6px;font-size:9px;color:#aaa;font-family:inherit}
 .ici-app .body{display:grid;grid-template-columns:minmax(0,1fr) 410px;min-height:0}
@@ -680,14 +681,14 @@ const CSS = `
 .ici-app .crumbs .s{color:#aaa}
 .ici-app .qtabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .ici-app .qtab{padding:8px 14px;border-radius:8px 8px 0 0;background:transparent;color:var(--ink2);font-weight:600;cursor:pointer;border-bottom:2px solid transparent}
-.ici-app .qtab.on{color:var(--ink);border-bottom-color:var(--ink);background:#fff}
+.ici-app .qtab.on{color:#fff;border-bottom-color:var(--accent);background:var(--accent)}
 .ici-app .qtab .badge{font-size:10px;font-weight:600;background:#eee;color:#777;padding:1px 6px;border-radius:4px;margin-left:6px}
 .ici-app .ctrls{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
 .ici-app .ctrls label{font-weight:600;color:var(--ink)}
 .ici-app .time{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
 .ici-app .time span{padding:5px 10px;border-right:1px solid var(--line);cursor:pointer}
 .ici-app .time span:last-child{border-right:0}
-.ici-app .time span.on{background:var(--ink);color:#fff;font-weight:600}
+.ici-app .time span.on{background:var(--accent);color:#fff;font-weight:600}
 .ici-app .time span.proj{border-left:1px dashed #999;font-style:italic;color:#7b5a2a;background:repeating-linear-gradient(135deg,#fff,#fff 4px,#faf3e8 4px,#faf3e8 8px)}
 .ici-app .view{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;position:relative}
 .ici-app .vsrc{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--ink2)}
