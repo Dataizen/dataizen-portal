@@ -71,7 +71,7 @@ export default function CarteChoro({ data, values, colors, selected, compare, on
         map.addLayer({ id: 'fill', type: 'fill', source: 't', paint: { 'fill-color': ['coalesce', ['get', '_col'], PLAT], 'fill-opacity': 0.92 } });
         map.addLayer({ id: 'line', type: 'line', source: 't', paint: { 'line-color': '#fff', 'line-width': 0.5 } });
         map.addLayer({ id: 'cmp', type: 'line', source: 't', paint: { 'line-color': '#2e8b57', 'line-width': 2.5 }, filter: ['==', ['get', 'i'], P.compare == null ? -1 : P.compare] });
-        map.addLayer({ id: 'sel', type: 'line', source: 't', paint: { 'line-color': '#e1000f', 'line-width': 3 }, filter: ['==', ['get', 'i'], P.selected == null ? -1 : P.selected] });
+        map.addLayer({ id: 'sel', type: 'line', source: 't', paint: { 'line-color': '#ecc12a', 'line-width': 3 }, filter: ['==', ['get', 'i'], P.selected == null ? -1 : P.selected] });
         // Flux (arcs seuls, sans tête de flèche : le sens est donné par le choix entrants/sortants)
         map.addSource('flows', { type: 'geojson', data: flowsFC(P.flows) });
         map.addLayer({ id: 'flowline', type: 'line', source: 'flows', layout: { 'line-cap': 'round' }, paint: { 'line-color': P.flowColor, 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['get', 'w'], 0, 1.4, 1, 7] } });

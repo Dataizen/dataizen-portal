@@ -543,8 +543,7 @@ function FocusPanel({ S, q, onFocus, setTerr, pick, openSel }) {
   const pos = (v) => ((v - s.tmin) / ((s.tmax - s.tmin) || 1) * 92 + 4);
   return (
     <>
-      <div className="top"><span className="kicker">● Indicateur en focus</span><span className="x" onClick={() => onFocus(q.focus)} title="Revenir au focus par défaut">↺</span></div>
-      <h2>{I.l}{I.u === '%' ? '' : ` (${I.u})`}</h2>
+      <div className="top"><h2 className="foc">● {I.l}{I.u === '%' ? '' : ` (${I.u})`}</h2><span className="x" onClick={() => onFocus(q.focus)} title="Revenir au focus par défaut">↺</span></div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <span className="big" style={{ fontSize: G.fmt(k, s.v).length > 9 ? 32 : 44 }}>{G.fmt(k, s.v)}</span>
         <span className="phrase" style={{ flex: 1 }}>{I.ph.replace('{v}', '').trim()}</span>
@@ -618,7 +617,7 @@ function Selector({ sel, setSel, S, selPick, recent }) {
         <div className="selbody">
           <div className="selmap">
             <CarteChoro data={data} values={null} colors={colors} selected={cur} compare={cmp >= 0 ? cmp : null} onSelect={(i) => selPick(L, i)} height={560} />
-            <div className="tlg">{L === 'epci' ? G.TYPOS.map((tp, kk) => <span key={tp}><i style={{ background: TCOL[kk] }} />{tp}</span>) : <span>{G.count(L)} {L === 'commune' ? 'communes' : 'territoires'} · rouge : affiché{cmp >= 0 ? ' · vert : comparé' : ''}</span>}</div>
+            <div className="tlg">{L === 'epci' ? G.TYPOS.map((tp, kk) => <span key={tp}><i style={{ background: TCOL[kk] }} />{tp}</span>) : <span>{G.count(L)} {L === 'commune' ? 'communes' : 'territoires'} · jaune : affiché{cmp >= 0 ? ' · vert : comparé' : ''}</span>}</div>
           </div>
           <div className="sellists">{lists}</div>
         </div>
@@ -645,7 +644,7 @@ function Help({ onClose }) {
 const CSS = `
 .ici-app{position:fixed;inset:0;z-index:1000;overflow:hidden;background:#d9d9d4;
   --bg:#f3f3f0;--panel:#fff;--ink:#1b1f24;--ink2:#555b63;--line:#dcdcd6;--accent:#1f4e8c;--accent-soft:#e6eef8;
-  --terr:#1f4e8c;--typo:#d0862c;--bfc:#8b8f95;--focus:#e1000f;--cmp:#2e8b57;--r:8px;
+  --terr:#1f4e8c;--typo:#d0862c;--bfc:#8b8f95;--focus:#ecc12a;--cmp:#2e8b57;--r:8px;
   font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
 .ici-app *{box-sizing:border-box}
 .ici-app .booting{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);background:var(--bg)}
@@ -712,7 +711,7 @@ const CSS = `
 .ici-app .hb .b s{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--bfc)}
 .ici-app .hb .b em{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--cmp)}
 .ici-app .hb .v{text-align:right;font-weight:700}
-.ici-app .hb.sel{background:#fdeeee}
+.ici-app .hb.sel{background:#fdf6de}
 .ici-app .hb.sel .b i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--focus)}
 .ici-app .hb:hover{background:#eef3fa}
 .ici-app .grp{margin-bottom:12px}
@@ -754,6 +753,7 @@ const CSS = `
 .ici-app .focus .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--focus);font-weight:700}
 .ici-app .focus .x{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;color:var(--ink2);cursor:pointer}
 .ici-app .focus h2{margin:0;font-size:16px;line-height:1.25}
+.ici-app .focus h2.foc{color:var(--focus)}
 .ici-app .big{font-size:44px;font-weight:800;line-height:1;color:var(--terr);white-space:nowrap}
 .ici-app .phrase{font-size:14px;color:var(--ink)}
 .ici-app .cmp{display:grid;grid-template-columns:110px 1fr 56px;gap:5px 8px;align-items:center;font-size:12px}
