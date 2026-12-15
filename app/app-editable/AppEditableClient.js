@@ -1,0 +1,48 @@
+'use client';
+// Enveloppe client de /app-editable. En mode normal : rend ProtoApp avec la config dérivée
+// de Payload. En mode aperçu (preview=questions, iframe du Live Preview Payload) : écoute le
+// postMessage `payload-live-preview`, reconstruit la vue éditée (buildQuestion) et la remplace
+// en place dans la config, donc ProtoApp se met à jour à la frappe sans remontage.
+import { useEffect, useRef, useState } from 'react';
+import ProtoApp from '../ici2050/ProtoApp';
+import { buildQuestion } from './map';
+
+export default function AppEditableClient({ config: initialConfig, codeById, themeLocator, preview, previewId }) {
+  const [config, setConfig] = useState(initialConfig);
+  const didFocus = useRef(false);
+
+  // Aperçu : focaliser la vue éditée AVANT le 1er rendu de ProtoApp (son état lit le hash).
+  if (preview && previewId && typeof window !== 'undefined' && !didFocus.current) {
+    didFocus.current = true;
+    for (const th of (initialConfig.TH || [])) {
+      const q = (th.qs || []).find((qq) => qq.pid === String(previewId));
+      if (q) { try { window.location.hash = `th=${th.id}&q=${q.id}`; } catch (e) { /* noop */ } break; }
+    }
+  }
+
+  useEffect(() => {
+    if (!preview) return undefined;
+    const onMsg = (e) => {
+      const d = e && e.data;
+      if (!d || d.type !== 'payload-live-preview' || !d.data || !d.data.id) return;
+      const doc = d.data;
+      const cfgThemeId = themeLocator[String(doc.theme)];
+      if (!cfgThemeId) return; // thème masqué/absent : rien à aperçu-er
+      const newQ = buildQuestion(doc, codeById, true);
+      setConfig((prev) => ({
+        ...prev,
+        TH: (prev.TH || []).map((th) => {
+          if (th.id !== cfgThemeId) return th;
+          const qs = (th.qs || []).slice();
+          const i = qs.findIndex((q) => q.pid === String(doc.id));
+          if (i >= 0) qs[i] = newQ; else qs.push(newQ);
+          return { ...th, qs };
+        }),
+      }));
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [preview, codeById, themeLocator]);
+
+  return <ProtoApp config={config} />;
+}
