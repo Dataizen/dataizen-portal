@@ -55,7 +55,7 @@ function normalize(raw) {
   if (st.c >= G.count(st.lvl) || st.c === st.t) st.c = -1;
   const t = themeById(st.th) || TH[1]; st.th = t.id;
   if (t.qs) {
-    const q = t.qs.find((x) => x.id === st.q) || t.qs[0]; st.q = q.id;
+    const q = t.qs.find((x) => x.id === st.q) || t.qs.find((x) => x.id === t.q0) || t.qs[0]; st.q = q.id;
     if (!q.soon) { if (!st.f) st.f = q.focus; if (!q.years.includes(st.y)) st.y = q.years.filter((y) => !q.proj || y < q.proj).slice(-1)[0]; }
   } else { st.q = ''; st.f = ''; st.x = ''; }
   return st;
@@ -144,7 +144,7 @@ export default function ProtoApp({ config } = {}) {
   const setTerr = useCallback((i) => go({ t: i }, 'terr'), [go]);
   const setLevel = useCallback((l) => { const s = sRef.current; if (l === s.lvl) return; go({ lvl: l, t: G.mapTo(l, s.t, s.lvl), c: s.c >= 0 ? G.mapTo(l, s.c, s.lvl) : -1 }, 'level'); }, [go]);
   const pick = useCallback((l, i, rule) => { const s = sRef.current; if (l !== s.lvl) go({ lvl: l, t: i, c: s.c >= 0 ? G.mapTo(l, s.c, s.lvl) : -1 }, rule); else go({ t: i }, rule); }, [go]);
-  const setTheme = useCallback((id) => { const s = sRef.current; const t = themeById(id); if (!t.qs) { go({ th: id, q: '', f: '', x: '' }, 'soon'); return; } const q = t.qs.find((x) => x.id === lastQ.current[id]) || t.qs[0]; go({ th: id, q: q.id, f: q.focus || '', y: nearYear(q, s.y), x: '' }, q.soon ? 'soon' : 'theme'); }, [go]);
+  const setTheme = useCallback((id) => { const s = sRef.current; const t = themeById(id); if (!t.qs) { go({ th: id, q: '', f: '', x: '' }, 'soon'); return; } const q = t.qs.find((x) => x.id === lastQ.current[id]) || t.qs.find((x) => x.id === t.q0) || t.qs[0]; go({ th: id, q: q.id, f: q.focus || '', y: nearYear(q, s.y), x: '' }, q.soon ? 'soon' : 'theme'); }, [go]);
   const setQuestion = useCallback((id) => { const s = sRef.current; const q = themeById(s.th).qs.find((x) => x.id === id); go({ q: id, f: q.focus || '', y: nearYear(q, s.y), x: '' }, q.soon ? 'soon' : 'question'); }, [go]);
   const setFocus = useCallback((f, y) => { const s = sRef.current; const q = qOf(s); const patch = { f }; let rule = 'focus'; if (y) { patch.y = y; rule = 'point'; } if (q && q.cross && s.x && s.x !== 'off') { patch.x = f; rule = 'cross'; } go(patch, rule); }, [go]);
   const setYear = useCallback((y) => go({ y }, 'year'), [go]);
@@ -184,13 +184,15 @@ export default function ProtoApp({ config } = {}) {
   }
 
   const t = themeById(S.th); const q = qOf(S); const Gn = G.names(S.lvl);
+  // Accent par thème (groupe a) : si le thème porte une couleur hex, elle devient l'accent de l'app.
+  const accentStyle = (t && typeof t.c === 'string' && /^#[0-9a-fA-F]{6}$/.test(t.c)) ? { '--accent': t.c, '--accent-soft': t.c + '22' } : undefined;
   const copyLink = () => { try { navigator.clipboard && navigator.clipboard.writeText(window.location.href); } catch { /* ignore */ } showToast('<b>Lien copié</b> : il rouvre exactement cette vue (territoire, thème, question, focus, année).'); };
   // Export PNG / plein écran : capture par région du DOM (voir export.js).
   const expBase = `ici2050-${slug(Gn[S.t])}${S.f ? '-' + slug(IND[S.f].l) : ''}-${S.y}`;
   const SEL = { carte: '.ici-app .focus .mapbox', fiche: '.ici-app .focus', panneau: '.ici-app .main', page: '.ici-app .app' };
 
   return (
-    <div className="ici-app">
+    <div className="ici-app" style={accentStyle}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="app">
         <header className="hd">
@@ -211,7 +213,7 @@ export default function ProtoApp({ config } = {}) {
         <nav className="themes">
           {TH.map((x, i) => (
             <div key={x.id} className={`th ${x.id === S.th ? 'on' : ''} ${x.soon ? 'soon' : ''}`} onClick={() => setTheme(x.id)} title={x.soon ? 'À venir' : 'Thème ' + x.l}>
-              {i < 9 && <kbd>{i + 1}</kbd>}<ThemeIcon id={x.id} />{x.l}
+              {i < 9 && <kbd>{i + 1}</kbd>}<ThemeIcon id={x.id} emoji={x.icon} />{x.l}
             </div>
           ))}
         </nav>

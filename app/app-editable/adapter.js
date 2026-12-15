@@ -48,10 +48,16 @@ export async function buildConfigFromPayload({ stableIds = false } = {}) {
     if (th.etat === 'masque') continue;
     const cfgThemeId = themeId(th.titre);
     themeLocator[String(th.id)] = cfgThemeId;
-    const theme = { id: cfgThemeId, l: th.titre, src: th.source_defaut || undefined };
+    const theme = {
+      id: cfgThemeId, l: th.titre, src: th.source_defaut || undefined,
+      c: th.couleur || undefined, // accent du thème (groupe a)
+      icon: th.icone || undefined, // emoji de repli si pas de picto pour cet id
+    };
     if (th.etat === 'construction') { theme.soon = th.message_construction || th.intro || 'Thème en préparation.'; TH.push(theme); continue; }
     const qs = await pget(`app_questions?where[theme][equals]=${th.id}&limit=100&depth=1&sort=sort`);
     theme.qs = (qs.docs || []).map((q) => buildQuestion(q, codeById, stableIds));
+    // Vue par défaut (groupe a) : relation question_defaut (id Payload) -> id de vue dans la config.
+    if (th.question_defaut) { const d = theme.qs.find((x) => String(x.pid) === String(th.question_defaut)); if (d) theme.q0 = d.id; }
     if (theme.qs.length) TH.push(theme);
   }
 

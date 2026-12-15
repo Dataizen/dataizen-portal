@@ -78,9 +78,12 @@ const PICTOS = {
   eau: <path d="M12 3.2c0 0-6.5 7.2-6.5 11.3a6.5 6.5 0 0 0 13 0C18.5 10.4 12 3.2 12 3.2Z" />,
 };
 
-export function ThemeIcon({ id, size = 22 }) {
+export function ThemeIcon({ id, size = 22, emoji }) {
   const inner = PICTOS[id];
-  if (!inner) return <span className="tpic tpic-fallback" aria-hidden="true" />;
+  if (!inner) {
+    if (emoji) return <span className="tpic tpic-emoji" aria-hidden="true" style={{ fontSize: size - 4, lineHeight: 1 }}>{emoji}</span>;
+    return <span className="tpic tpic-fallback" aria-hidden="true" />;
+  }
   return (
     <svg className="tpic" width={size} height={size} viewBox="0 0 24 24" fill="none"
       stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
