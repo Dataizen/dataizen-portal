@@ -699,8 +699,9 @@ const CSS = `
 .ici-app .crumbs a.fx{color:var(--focus);font-weight:700}
 .ici-app .crumbs .s{color:#aaa}
 .ici-app .qtabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-.ici-app .qtab{padding:8px 14px;border-radius:8px 8px 0 0;background:transparent;color:var(--ink2);font-weight:600;cursor:pointer;border-bottom:2px solid transparent}
-.ici-app .qtab.on{color:#fff;border-bottom-color:var(--accent);background:var(--accent)}
+.ici-app .qtab{padding:8px 14px;border-radius:8px 8px 0 0;background:#fff;color:var(--ink2);font-weight:600;cursor:pointer;border:1px solid var(--line);border-bottom:2px solid transparent}
+.ici-app .qtab:hover:not(.on){border-color:var(--accent);color:var(--ink)}
+.ici-app .qtab.on{color:#fff;border-color:var(--accent);background:var(--accent)}
 .ici-app .qtab .badge{font-size:10px;font-weight:600;background:#eee;color:#777;padding:1px 6px;border-radius:4px;margin-left:6px}
 .ici-app .ctrls{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
 .ici-app .ctrls label{font-weight:600;color:var(--ink)}
