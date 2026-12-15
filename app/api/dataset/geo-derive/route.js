@@ -69,11 +69,6 @@ export async function POST(request) {
     }
   }
 
-  // Le job CKAN marque la source `geo_role=source` après la 1re dérivation, et son garde
-  // (« si geo_role défini -> skip ») bloquerait toute RE-génération. On neutralise ce
-  // marquage avant de ré-enfiler, pour que l'action re-produise bien la version web.
-  if (src.geo_role) await ckan('resource_patch', { id: resourceId, geo_role: '' });
-
   const res = await ckan('dtz_geo_derive_web', { resource_id: resourceId, simplify: lvl });
   if (!res.ok || !res.body.success) {
     return NextResponse.json({ error: `échec : ${JSON.stringify(res.body.error || res.body)}` }, { status: 502 });
