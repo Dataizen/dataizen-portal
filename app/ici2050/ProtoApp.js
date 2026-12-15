@@ -644,7 +644,7 @@ function Help({ onClose }) {
 const CSS = `
 .ici-app{position:fixed;inset:0;z-index:1000;overflow:hidden;background:#d9d9d4;
   --bg:#f3f3f0;--panel:#fff;--ink:#1b1f24;--ink2:#555b63;--line:#dcdcd6;--accent:#1f4e8c;--accent-soft:#e6eef8;
-  --terr:#1f4e8c;--typo:#d0862c;--bfc:#8b8f95;--focus:#ecc12a;--cmp:#2e8b57;--r:8px;
+  --terr:#1f4e8c;--typo:#d0862c;--bfc:#8b8f95;--focus:#ecc12a;--cmp:#2e8b57;--r:8px;--barh:34px;
   font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
 .ici-app *{box-sizing:border-box}
 .ici-app .booting{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);background:var(--bg)}
@@ -717,12 +717,12 @@ const CSS = `
 .ici-app .hb:hover{background:#eef3fa}
 .ici-app .grp{margin-bottom:12px}
 .ici-app .grp h4{margin:0 0 5px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
-.ici-app .hbar{display:flex;height:34px;border-radius:5px;overflow:hidden;gap:2px;margin-bottom:3px}
+.ici-app .hbar{display:flex;height:var(--barh);border-radius:5px;overflow:hidden;gap:2px;margin-bottom:3px}
 .ici-app .hbar>div{position:relative;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap;cursor:pointer}
 .ici-app .hbar>div span{position:relative;z-index:2;text-shadow:0 1px 1px rgba(0,0,0,.35);padding:0 4px;overflow:hidden;text-overflow:ellipsis}
 .ici-app .hbar>div .x{position:absolute;left:0;bottom:0;top:0;background:repeating-linear-gradient(135deg,rgba(225,0,15,.5) 0,rgba(225,0,15,.5) 2px,transparent 2px,transparent 6px);z-index:1}
 .ici-app .hbar>div.sel{box-shadow:inset 0 0 0 3px var(--focus)}.ici-app .hbar>div:hover{box-shadow:inset 0 0 0 3px var(--accent)}
-.ici-app .hbar.ref{height:8px;opacity:.5;filter:grayscale(1)}
+.ici-app .hbar.ref{height:calc(var(--barh) * 0.7);opacity:.5;filter:grayscale(1)}
 .ici-app .hbar.ref>div{font-size:0}
 .ici-app .leg{display:flex;flex-wrap:wrap;gap:3px 12px;margin:5px 0 2px;font-size:11px;color:var(--ink2);line-height:1.3}
 .ici-app .leg span{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
