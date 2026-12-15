@@ -248,8 +248,8 @@ export default function ProtoApp() {
                   <span className="exp">
                     <span className="lab">Carte :</span>
                     <button onClick={() => pleinEcran(SEL.carte)} title="Carte de l'indicateur en plein écran">⛶ Plein écran</button>
-                    <button onClick={() => exporterNoeud(SEL.carte, `${expBase}-carte.png`)} title="Exporter la carte en PNG">⭳ PNG</button>
-                    <span className="lab">Exporter :</span>
+                    <span className="lab">Exporter PNG :</span>
+                    <button onClick={() => exporterNoeud(SEL.carte, `${expBase}-carte.png`)} title="Exporter la carte en PNG">Carte</button>
                     <button onClick={() => exporterNoeud(SEL.fiche, `${expBase}-carte-fiche.png`)} title="Exporter la carte et la fiche en PNG">Carte + fiche</button>
                     <button onClick={() => exporterNoeud(SEL.panneau, `${expBase}-panneau.png`)} title="Exporter le panneau principal en PNG">Panneau</button>
                     <button onClick={() => exporterNoeud(SEL.page, `${expBase}-page.png`)} title="Exporter la page entière en PNG">Page</button>

@@ -69,6 +69,7 @@ export default function CarteChoro({ data, values, colors, selected, compare, on
         canvasContextAttributes: { preserveDrawingBuffer: true, antialias: false, powerPreference: 'high-performance' },
       });
       mapRef.current = map;
+      if (ref.current) ref.current.__mlMap = map; // exposé pour l'export PNG net (setPixelRatio)
       map.on('load', () => {
         map.addSource('t', { type: 'geojson', data: colore(P.data, P.values, P.palette, P.colors) });
         map.addLayer({ id: 'fill', type: 'fill', source: 't', paint: { 'fill-color': ['coalesce', ['get', '_col'], PLAT], 'fill-opacity': 0.92 } });
