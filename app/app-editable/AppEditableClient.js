@@ -21,8 +21,11 @@ export default function AppEditableClient({ config: initialConfig, codeById, the
   }
 
   useEffect(() => {
-    if (!preview) return undefined;
+    if (!preview || typeof window === 'undefined') return undefined;
+    // On n'accepte que les messages de l'admin (admin.<notre hôte>).
+    const adminOrigin = `${window.location.protocol}//admin.${window.location.host}`;
     const onMsg = (e) => {
+      if (e.origin && e.origin !== adminOrigin) return;
       const d = e && e.data;
       if (!d || d.type !== 'payload-live-preview' || !d.data || !d.data.id) return;
       const doc = d.data;
@@ -41,6 +44,9 @@ export default function AppEditableClient({ config: initialConfig, codeById, the
       }));
     };
     window.addEventListener('message', onMsg);
+    // Handshake : signaler à Payload (fenêtre parente) que l'aperçu est prêt à recevoir les
+    // données ; sans ce message, Payload n'émet jamais l'état du formulaire.
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'payload-live-preview', ready: true }, '*'); } catch (err) { /* noop */ }
     return () => window.removeEventListener('message', onMsg);
   }, [preview, codeById, themeLocator]);
 

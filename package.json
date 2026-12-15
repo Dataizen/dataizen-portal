@@ -1,6 +1,6 @@
 {
   "name": "dataizen-portal",
-  "version": "0.12.28",
+  "version": "0.12.29",
   "private": true,
   "license": "MIT",
   "scripts": {
