@@ -200,13 +200,6 @@ export default function ProtoApp() {
 
         <div className="body">
           <section className="main">
-            <div className="crumbs">
-              <a onClick={() => openSel('terr')}>{Gn[S.t]}</a>
-              <span className="s">›</span><a onClick={() => setTheme(t.id)}>{t.l}</a>
-              {q && <><span className="s">›</span><a onClick={() => setQuestion(q.id)}>{q.l}</a></>}
-              {q && !q.soon && S.f && <><span className="s">›</span><a className="fx">● {IND[S.f].l} · {S.y}</a></>}
-            </div>
-
             {!t.qs ? <SoonBox title={t.l} txt={t.soon} />
               : (
                 <>
@@ -233,15 +226,21 @@ export default function ProtoApp() {
                             ))}
                             {q.reading && <div className="reading" style={{ gridColumn: '1/-1' }}><b>Lecture.</b> {q.reading}</div>}
                           </div>
-                        </div>
-                        <div className="foot">
-                          <span>Source : {t.src || 'à venir'} · {q.real ? 'données réelles extraites de l\'historique' : ['population', 'revenus', 'emplois', 'energie', 'logements', 'artificialisation'].includes(t.id) ? 'données réelles extraites de l\'historique où disponibles, sinon illustratives' : 'valeurs illustratives (prototype)'}</span>
-                          <span>État partageable : <a onClick={copyLink}>copier le lien</a></span>
+                          <div className="vsrc">Source : {t.src || 'à venir'} · {q.real ? 'données réelles extraites de l\'historique' : ['population', 'revenus', 'emplois', 'energie', 'logements', 'artificialisation'].includes(t.id) ? 'données réelles extraites de l\'historique où disponibles, sinon illustratives' : 'valeurs illustratives (prototype)'}</div>
                         </div>
                       </>
                     )}
                 </>
               )}
+            <div className="foot">
+              <div className="crumbs">
+                <a onClick={() => openSel('terr')}>{Gn[S.t]}</a>
+                <span className="s">›</span><a onClick={() => setTheme(t.id)}>{t.l}</a>
+                {q && <><span className="s">›</span><a onClick={() => setQuestion(q.id)}>{q.l}</a></>}
+                {q && !q.soon && S.f && <><span className="s">›</span><a className="fx">● {IND[S.f].l} · {S.y}</a></>}
+              </div>
+              {q && !q.soon && <span>État partageable : <a onClick={copyLink}>copier le lien</a></span>}
+            </div>
           </section>
 
           <aside className="focus">
@@ -675,7 +674,7 @@ const CSS = `
 .ici-app .th kbd{position:absolute;top:3px;right:6px;font-size:9px;color:#aaa;font-family:inherit}
 .ici-app .body{display:grid;grid-template-columns:minmax(0,1fr) 410px;min-height:0}
 .ici-app .main{display:flex;flex-direction:column;min-height:0;padding:14px 18px 10px}
-.ici-app .crumbs{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin-bottom:8px;flex-wrap:wrap}
+.ici-app .crumbs{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin:0;flex-wrap:wrap}
 .ici-app .crumbs a{color:var(--ink);text-decoration:none;padding:2px 6px;border-radius:4px;cursor:pointer}
 .ici-app .crumbs a:hover{background:#e7e7e1}
 .ici-app .crumbs a.fx{color:var(--focus);font-weight:700}
@@ -691,7 +690,8 @@ const CSS = `
 .ici-app .time span:last-child{border-right:0}
 .ici-app .time span.on{background:var(--ink);color:#fff;font-weight:600}
 .ici-app .time span.proj{border-left:1px dashed #999;font-style:italic;color:#7b5a2a;background:repeating-linear-gradient(135deg,#fff,#fff 4px,#faf3e8 4px,#faf3e8 8px)}
-.ici-app .view{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;position:relative}
+.ici-app .view{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;position:relative}
+.ici-app .vsrc{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--ink2)}
 .ici-app .view h3{margin:0 0 2px;font-size:17px}
 .ici-app .view .sub{color:var(--ink2);font-size:12px;margin-bottom:12px}
 .ici-app .vgrid{display:grid;gap:14px 20px;grid-auto-rows:minmax(0,auto);align-content:start}
@@ -702,7 +702,7 @@ const CSS = `
 .ici-app .legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);align-items:center;flex-wrap:wrap}
 .ici-app .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
 .ici-app .cmpchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#e3f3ea;color:#1e6b43;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
-.ici-app .foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink2);padding-top:8px}
+.ici-app .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;color:var(--ink2);margin-top:8px;padding-top:8px}
 .ici-app .foot a{color:var(--accent);cursor:pointer}
 .ici-app .hb{display:grid;grid-template-columns:190px 1fr 64px;gap:10px;align-items:center;font-size:13px;margin:4px 0;padding:3px 4px;border-radius:6px}
 .ici-app .hb>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
