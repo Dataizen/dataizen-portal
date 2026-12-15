@@ -64,6 +64,9 @@ export default function CarteChoro({ data, values, colors, selected, compare, on
         container: ref.current,
         style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef1f4' } }] },
         attributionControl: false, interactive: true, dragRotate: false,
+        // preserveDrawingBuffer : regroupé sous canvasContextAttributes en maplibre v5+.
+        // Nécessaire pour capturer le canvas WebGL en PNG (boutons d'export).
+        canvasContextAttributes: { preserveDrawingBuffer: true, antialias: false, powerPreference: 'high-performance' },
       });
       mapRef.current = map;
       map.on('load', () => {

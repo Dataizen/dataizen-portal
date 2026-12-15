@@ -172,7 +172,7 @@ export const RULES = {
   drill: 'Monter ou descendre (commune, EPCI, SCOT) depuis le volet focus : on change de niveau, thème, question, focus et année sont conservés.',
   cmp: 'Comparer : un second territoire du même niveau s\'ajoute partout en vert, dans les barres, les courbes, le volet focus et la carte.',
 };
-export const RULE_ORDER = ['terr', 'search', 'drill', 'cmp', 'focus', 'point', 'theme', 'question', 'year', 'level', 'cross', 'back', 'soon'];
+export const RULE_ORDER = ['terr', 'search', 'drill', 'cmp', 'focus', 'point', 'theme', 'question', 'year', 'level', 'cross', 'back'];
 
 export const themeById = (id) => TH.find((t) => t.id === id);
 export const qOf = (st) => { const t = themeById(st.th); return t && t.qs ? t.qs.find((q) => q.id === st.q) : null; };

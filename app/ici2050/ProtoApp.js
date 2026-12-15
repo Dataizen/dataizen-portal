@@ -11,6 +11,7 @@ import {
 } from './config';
 import * as G from './geo';
 import CarteChoro from './CarteChoro';
+import { exporterNoeud, pleinEcran, slug } from './export';
 
 // --- ECharts (auto-hébergé /echarts/echarts.min.js) --------------------------
 function loadECharts() {
@@ -107,7 +108,7 @@ export default function ProtoApp() {
     window.addEventListener('popstate', onPop);
     if (!firstToast.current) {
       firstToast.current = true;
-      setTimeout(() => showToast('<b>Prototype de navigation</b> · cliquez partout. Une bulle rappelle la règle appliquée. <b>T</b> : choisir un territoire · <b>?</b> : toutes les règles.'), 300);
+      setTimeout(() => showToast('<b>Navigation</b> · cliquez partout. Une bulle rappelle la règle appliquée. <b>T</b> : choisir un territoire · <b>?</b> : toutes les règles.'), 300);
     }
     return () => window.removeEventListener('popstate', onPop);
   }, [ready, showToast, toastRule]);
@@ -170,13 +171,16 @@ export default function ProtoApp() {
 
   const t = themeById(S.th); const q = qOf(S); const Gn = G.names(S.lvl);
   const copyLink = () => { try { navigator.clipboard && navigator.clipboard.writeText(window.location.href); } catch { /* ignore */ } showToast('<b>Lien copié</b> : il rouvre exactement cette vue (territoire, thème, question, focus, année).'); };
+  // Export PNG / plein écran : capture par région du DOM (voir export.js).
+  const expBase = `ici2050-${slug(Gn[S.t])}${S.f ? '-' + slug(IND[S.f].l) : ''}-${S.y}`;
+  const SEL = { carte: '.ici-app .focus .mapbox', fiche: '.ici-app .focus', panneau: '.ici-app .main', page: '.ici-app .app' };
 
   return (
     <div className="ici-app">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="app">
         <header className="hd">
-          <div className="logo">ICI 2050<small>prototype</small></div>
+          <div className="logo">ICI 2050</div>
           <TerrSearch lvl={S.lvl} t={S.t} onPick={pick} />
           <span className="chip typo">{S.lvl === 'epci' ? G.typoOf(S.lvl, S.t) : G.LVLS[S.lvl].l}</span>
           <span className="ibtn" onClick={() => openSel('terr')} title="Choisir un territoire sur la carte">Choisir sur la carte</span>
@@ -226,7 +230,7 @@ export default function ProtoApp() {
                             ))}
                             {q.reading && <div className="reading" style={{ gridColumn: '1/-1' }}><b>Lecture.</b> {q.reading}</div>}
                           </div>
-                          <div className="vsrc">Source : {t.src || 'à venir'} · {q.real ? 'données réelles extraites de l\'historique' : ['population', 'revenus', 'emplois', 'energie', 'logements', 'artificialisation'].includes(t.id) ? 'données réelles extraites de l\'historique où disponibles, sinon illustratives' : 'valeurs illustratives (prototype)'}</div>
+                          <div className="vsrc">Source : {t.src || 'à venir'} · {q.real ? 'données réelles extraites de l\'historique' : ['population', 'revenus', 'emplois', 'energie', 'logements', 'artificialisation'].includes(t.id) ? 'données réelles extraites de l\'historique où disponibles, sinon illustratives' : 'valeurs illustratives'}</div>
                         </div>
                       </>
                     )}
@@ -239,7 +243,20 @@ export default function ProtoApp() {
                 {q && <><span className="s">›</span><a onClick={() => setQuestion(q.id)}>{q.l}</a></>}
                 {q && !q.soon && S.f && <><span className="s">›</span><a className="fx">● {IND[S.f].l} · {S.y}</a></>}
               </div>
-              {q && !q.soon && <span>État partageable : <a onClick={copyLink}>copier le lien</a></span>}
+              {q && !q.soon && (
+                <div className="footr noexport">
+                  <span className="exp">
+                    <span className="lab">Carte :</span>
+                    <button onClick={() => pleinEcran(SEL.carte)} title="Carte de l'indicateur en plein écran">⛶ Plein écran</button>
+                    <button onClick={() => exporterNoeud(SEL.carte, `${expBase}-carte.png`)} title="Exporter la carte en PNG">⭳ PNG</button>
+                    <span className="lab">Exporter :</span>
+                    <button onClick={() => exporterNoeud(SEL.fiche, `${expBase}-carte-fiche.png`)} title="Exporter la carte et la fiche en PNG">Carte + fiche</button>
+                    <button onClick={() => exporterNoeud(SEL.panneau, `${expBase}-panneau.png`)} title="Exporter le panneau principal en PNG">Panneau</button>
+                    <button onClick={() => exporterNoeud(SEL.page, `${expBase}-page.png`)} title="Exporter la page entière en PNG">Page</button>
+                  </span>
+                  <span className="share">État partageable : <a onClick={copyLink}>copier le lien</a></span>
+                </div>
+              )}
             </div>
           </section>
 
@@ -631,7 +648,7 @@ function Help({ onClose }) {
     <div className="helpov" onClick={(e) => { if (e.target.classList.contains('helpov')) onClose(); }}>
       <div className="card">
         <h2>Règles de navigation</h2>
-        <p style={{ color: '#555', marginTop: 0 }}>Ce prototype applique ces règles partout. Une bulle en bas à gauche rappelle la règle appliquée à chaque action. Les valeurs sont fictives.</p>
+        <p style={{ color: '#555', marginTop: 0 }}>ICI 2050 applique ces règles partout. Une bulle en bas à gauche rappelle la règle appliquée à chaque action.</p>
         <ol>{RULE_ORDER.map((k) => <li key={k}>{RULES[k]}</li>)}</ol>
         <p><b>Clavier</b> : <kbd>1</kbd> à <kbd>9</kbd> thèmes · <kbd>←</kbd> <kbd>→</kbd> questions · <kbd>↑</kbd> <kbd>↓</kbd> années · <kbd>T</kbd> choisir un territoire · <kbd>?</kbd> cette aide · <kbd>Échap</kbd> fermer</p>
         <p style={{ textAlign: 'right' }}><span className="ibtn" onClick={onClose}>Fermer</span></p>
@@ -702,8 +719,14 @@ const CSS = `
 .ici-app .legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);align-items:center;flex-wrap:wrap}
 .ici-app .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
 .ici-app .cmpchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#e3f3ea;color:#1e6b43;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
-.ici-app .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;color:var(--ink2);margin-top:8px;padding-top:8px}
+.ici-app .foot{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;font-size:11px;color:var(--ink2);margin-top:8px;padding-top:8px;flex-wrap:wrap}
 .ici-app .foot a{color:var(--accent);cursor:pointer}
+.ici-app .footr{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;justify-content:flex-end}
+.ici-app .exp{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ici-app .exp .lab{color:var(--ink2);font-weight:600}
+.ici-app .exp button{font:inherit;font-size:11px;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.ici-app .exp button:hover{border-color:var(--accent);color:var(--accent)}
+.ici-app .share{white-space:nowrap}
 .ici-app .hb{display:grid;grid-template-columns:190px 1fr 64px;gap:10px;align-items:center;font-size:13px;margin:4px 0;padding:3px 4px;border-radius:6px}
 .ici-app .hb>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ici-app .hb .b{height:20px;background:#f0f0ec;border-radius:4px;position:relative}
