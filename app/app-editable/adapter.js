@@ -55,7 +55,7 @@ export async function buildConfigFromPayload({ stableIds = false } = {}) {
     };
     if (th.etat === 'construction') { theme.soon = th.message_construction || th.intro || 'Thème en préparation.'; TH.push(theme); continue; }
     const qs = await pget(`app_questions?where[theme][equals]=${th.id}&limit=100&depth=1&sort=sort`);
-    theme.qs = (qs.docs || []).map((q) => buildQuestion(q, codeById, stableIds));
+    theme.qs = (qs.docs || []).filter((q) => q.etat !== 'masque').map((q) => buildQuestion(q, codeById, stableIds));
     // Vue par défaut (groupe a) : relation question_defaut (id Payload) -> id de vue dans la config.
     if (th.question_defaut) { const d = theme.qs.find((x) => String(x.pid) === String(th.question_defaut)); if (d) theme.q0 = d.id; }
     if (theme.qs.length) TH.push(theme);

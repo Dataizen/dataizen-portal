@@ -37,10 +37,11 @@ const codeOf = (x, codeById) => (x && typeof x === 'object' ? (x.code || codeByI
 // Alias d'icône de thème (ThemeIcon lit l'id ; sinon pastille neutre).
 export function themeId(titre) {
   const s = slug(titre);
-  if (/logement|deplacement|mobilit/.test(s)) return 'mobilites';
   if (/revenu/.test(s)) return 'revenus';
   if (/population|demograph/.test(s)) return 'population';
   if (/emploi|economie/.test(s)) return 'emplois';
+  if (/logement/.test(s)) return 'logements';
+  if (/deplacement|mobilit/.test(s)) return 'mobilites';
   return s;
 }
 
@@ -59,6 +60,10 @@ export function mapTile(t, codeById) {
 // on édite l'intitulé, donc pas de remontage de ProtoApp à chaque frappe) ; sinon slug.
 export function buildQuestion(q, codeById, stableIds) {
   const pid = String(q.id);
+  // Vue en construction : onglet « à venir » (SoonBox), comme un thème soon.
+  if (q.etat === 'construction') {
+    return { id: stableIds ? `q${pid}` : (slug(q.question) || `q${pid}`), pid, l: q.question, soon: q.message_construction || 'À venir.' };
+  }
   const an = (q.annees || []).filter((a) => !a.masque);
   const years = an.map((a) => parseInt(a.annee, 10)).filter((n) => !Number.isNaN(n));
   const proj = an.filter((a) => a.projection).map((a) => parseInt(a.annee, 10)).filter((n) => !Number.isNaN(n)).sort((a, b) => a - b)[0];
