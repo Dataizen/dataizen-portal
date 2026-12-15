@@ -7,7 +7,7 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { setSelection } from '../../components/territoireBus';
 import {
-  IND, TH, GROUPS, RULES, RULE_ORDER, themeById, qOf, C1, C3,
+  IND, TH, GROUPS, RULES, RULE_ORDER, themeById, qOf, C1, C3, applyConfig,
 } from './config';
 import * as G from './geo';
 import CarteChoro from './CarteChoro';
@@ -72,7 +72,11 @@ const enc = (st) => '#' + new URLSearchParams({ lvl: st.lvl, t: st.t, th: st.th,
 function nearYear(q, y) { if (!q.years) return 0; if (q.years.includes(y)) return y; const obs = q.years.filter((v) => !q.proj || v < q.proj); return obs.reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a, obs[obs.length - 1]); }
 
 // =============================================================================
-export default function ProtoApp() {
+export default function ProtoApp({ config } = {}) {
+  // Config injectable : /app-editable passe la config dérivée de Payload ; /app (sans
+  // prop) revient à la config statique. Appliqué avant tout rendu des enfants (useMemo
+  // synchrone), donc geo.js et les tuiles lisent la bonne config.
+  useMemo(() => applyConfig(config || null), [config]);
   const [ready, setReady] = useState(false);
   const [S, setS] = useState(null);
   const [sel, setSel] = useState(null);   // { mode:'terr'|'cmp', lvl, q }
@@ -224,7 +228,7 @@ export default function ProtoApp() {
                           <div className="sub">{Gn[S.t]} · {S.y}{q.proj && S.y >= q.proj ? ' (projection)' : ''} · <b>cliquez un élément</b> pour le mettre en focus</div>
                           <div className="vgrid" style={{ gridTemplateColumns: q.cols || '1fr 1fr' }}>
                             {q.tiles.map((tl, j) => (
-                              <div className="tile" key={j}>
+                              <div className="tile" key={j} style={tl.span ? { gridColumn: tl.span } : undefined}>
                                 {tl.t && <div className="tt">{tl.t}</div>}
                                 <Tile tile={tl} q={q} S={S} onFocus={setFocus} />
                               </div>
@@ -327,7 +331,15 @@ function Tile({ tile, q, S, onFocus }) {
   if (tile.type === 'serie') return <TileSerie tile={tile} q={q} S={S} onFocus={onFocus} />;
   if (tile.type === 'matrice') return <TileMatrice q={q} S={S} onFocus={onFocus} />;
   if (tile.type === 'flux') return <TileFlux tile={tile} S={S} onFocus={onFocus} />;
+  if (tile.type === 'texte') return <TileTexte tile={tile} />;
   return null;
+}
+
+// Bloc de texte / explications (type « texte » du back-office). Contenu Lexical converti
+// en HTML par l'adaptateur Payload (tile.html) ; éditeurs de confiance (SSO).
+function TileTexte({ tile }) {
+  if (tile.html) return <div className="vtexte" style={{ fontSize: 14, lineHeight: 1.5, color: '#2b2f36' }} dangerouslySetInnerHTML={{ __html: tile.html }} />;
+  return <div className="vtexte" style={{ fontSize: 14, lineHeight: 1.5, color: '#2b2f36' }}>{tile.text || ''}</div>;
 }
 
 // Flux domicile-travail : top territoires d'origine (actifs entrants) ou de destination (résidents sortants)

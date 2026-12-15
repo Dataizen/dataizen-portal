@@ -13,7 +13,7 @@ export const C1 = '#1f4e8c', C2 = '#5b85bf', C3 = '#2e7a5c', C4 = '#68ad8e',
 // b = valeur de base (territoire de référence, 2021) ; tr = tendance par décennie ;
 // g = groupe de parts (normalisées à 100 %) ; ph = gabarit de phrase du chiffre clé ;
 // u = unité ; d = décimales ; c = couleur ; def = note de définition.
-export const IND = {
+export let IND = {
   pop_tot: { l: 'Population', u: 'hab.', b: 20450, tr: -0.06, ph: '{v} habitants' },
   pop_0_19: { l: 'Moins de 20 ans', u: '%', b: 17, g: 'age', c: C2, tr: -0.04, ph: '{v} des habitants ont moins de 20 ans' },
   pop_20_64: { l: '20 à 64 ans', u: '%', b: 47, g: 'age', c: C1, tr: -0.03, ph: '{v} des habitants ont entre 20 et 64 ans' },
@@ -91,12 +91,12 @@ export const IND = {
 };
 
 // Groupes de parts (normalisées à 100 %), dérivés du catalogue.
-export const GROUPS = {};
+export let GROUPS = {};
 for (const k in IND) { const g = IND[k].g; if (g) (GROUPS[g] = GROUPS[g] || []).push(k); }
 
 // --- Configuration de l'application : thèmes > questions > tuiles -------------
 const YR = [2009, 2014, 2022];
-export const TH = [
+export let TH = [
   { id: 'population', l: 'Population', src: 'Insee, recensement ; Omphale', qs: [
     { id: 'ages', l: "Combien d'habitants, de quel âge ?", years: YR, focus: 'pop_65p', cols: '1fr', tiles: [
       { type: 'cles', items: ['pop_tot', 'pop_65p'] },
@@ -176,3 +176,17 @@ export const RULE_ORDER = ['terr', 'search', 'drill', 'cmp', 'focus', 'point', '
 
 export const themeById = (id) => TH.find((t) => t.id === id);
 export const qOf = (st) => { const t = themeById(st.th); return t && t.qs ? t.qs.find((q) => q.id === st.q) : null; };
+
+// --- Configuration injectable (route /app-editable pilotée par Payload) -------
+// IND / TH / GROUPS sont des bindings `let` : applyConfig() les remplace, et comme
+// les modules ES exposent des liaisons vives, geo.js et ProtoApp voient la nouvelle
+// config sans import supplémentaire. BASE_* fige la config statique (valeurs b/amp/tr
+// illustratives), défaut de /app et socle de fusion pour l'adaptateur Payload.
+export const BASE_IND = IND;
+export const BASE_TH = TH;
+export const BASE_GROUPS = GROUPS;
+export function applyConfig(cfg) {
+  IND = (cfg && cfg.IND) || BASE_IND;
+  TH = (cfg && cfg.TH) || BASE_TH;
+  GROUPS = (cfg && cfg.GROUPS) || BASE_GROUPS;
+}
