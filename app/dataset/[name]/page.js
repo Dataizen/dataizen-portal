@@ -21,6 +21,7 @@ import TerritoryLink from '../../../components/TerritoryLink';
 import DatasetUsages from '../../../components/DatasetUsages';
 import DeleteDataset from '../../../components/DeleteDataset';
 import GeoReprocess from '../../../components/GeoReprocess';
+import GeoTools from '../../../components/GeoTools';
 import { t } from '../../../lib/i18n';
 
 export const dynamic = 'force-dynamic';
@@ -107,6 +108,22 @@ export default async function FicheDataset({ params }) {
   const gristUrl = process.env.NEXT_PUBLIC_GRIST_URL;
   const canEdit = admin || isOwner;
   const licenses = canEdit ? await listLicenses() : [];
+  // Outils géo post-dépôt (admin/déposant) : ressources GeoJSON SOURCE (hors dérivées web),
+  // avec l'état de leur version web dérivée (geo_role/geo_source posés par la chaîne CKAN).
+  const geoWebBySource = {};
+  for (const r of (d.resources || [])) {
+    if (r.geo_role === 'web' && r.geo_source) geoWebBySource[r.geo_source] = r.geo_simplify || '8%';
+  }
+  const geoSourceResources = (d.resources || [])
+    .filter((r) => r.url && r.geo_role !== 'web'
+      && (['geojson', 'json'].includes((r.format || '').toLowerCase())
+        || /\.geojson(\?|$)/i.test(r.url || '')))
+    .map((r) => ({
+      id: r.id,
+      name: r.name || r.url?.split('/').pop() || r.id,
+      url: r.url,
+      webSimplify: geoWebBySource[r.id] || null,
+    }));
   // Une ressource a-t-elle une couche OGC (mapfile MapServer) ? Le job géo pose wms_url/wfs_url
   // dès qu'une colonne géométrie (Geo Shape/WKT/…) a été géométrisée : la carte de fiche sert
   // alors la couche WMS en TUILES (rendu serveur du seul visible), même pour des millions de tracés.
@@ -287,6 +304,9 @@ export default async function FicheDataset({ params }) {
       ))}
       {canEdit && (
         <p><UpdateResource dataset={d.name} label={t('dataset.addDataFile')} /></p>
+      )}
+      {canEdit && geoSourceResources.length > 0 && (
+        <GeoTools dataset={d.name} resources={geoSourceResources} />
       )}
       {gristUrl && !session && (
         <p className="meta">
