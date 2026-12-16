@@ -148,7 +148,7 @@ export let TH = [
   { id: 'energie', l: 'Énergie', src: 'Observatoire régional', qs: [
     { id: 'conso', l: 'Quelle énergie consomme-t-on ?', years: [2021], focus: 'en_pet', cols: '1.3fr 1fr', tiles: [{ type: 'barres', t: 'Part de chaque énergie', items: GROUPS.en }, { type: 'cles', items: ['en_tot'] }] }] },
   { id: 'armatures', l: 'Armatures', src: 'Insee ; ANCT', qs: [
-    { id: 'poids', l: 'Quelles communes structurent le territoire ?', years: [1975, 1990, 2006, 2020], focus: 'arm_luzy', cols: '1.2fr 1fr', tiles: [{ type: 'barres', t: "Poids dans la population de l'EPCI", items: GROUPS.arm }, { type: 'serie', t: 'Évolution du poids de la commune en focus', items: ['@focus'] }] }] },
+    { id: 'poids', l: 'Quelles communes structurent le territoire ?', years: [2023], real: true, nofocus: true, tiles: [{ type: 'communes', t: "Poids dans la population du territoire" }] }] },
   { id: 'lycees', l: 'Lycées', src: 'Rectorats de Besançon et Dijon', qs: [
     { id: 'eff', l: 'Combien de lycéens demain ?', proj: 2030, years: [2014, 2020, 2023, 2030, 2040, 2050], focus: 'lyc_eff', cols: '1.5fr 1fr', tiles: [{ type: 'serie', t: 'Lycéens résidant dans le territoire', items: ['lyc_eff'] }, { type: 'cles', items: ['lyc_eff'] }] },
     { id: 'ou', l: 'Où vont-ils au lycée ?', years: [2020, 2023], focus: 'lyc_30', cols: '1fr', tiles: [{ type: 'groupes', t: 'Lieu de scolarisation', groups: [['Lieu', GROUPS.lyc]] }] }] },

@@ -97,9 +97,9 @@ export async function initGeo() {
   // Recherche
   for (const k of ['epci', 'commune', 'scot', 'tsf']) GEO[k].names.forEach((n, i) => { const lab = n + ' · ' + LVLS[k].l; LOOKUP[lab] = [k, i]; ALLOPTS.push(lab); });
   // Données réelles (CSV format large). Jointure : EPCI par SIREN, SCOT/TSF par nom.
-  const CSVS = ['population', 'revenus', 'emplois', 'energie', 'logements', 'projections-omphale', 'co2', 'artificialisation', 'logements-type', 'logements-periode'];
+  const CSVS = ['population', 'revenus', 'emplois', 'energie', 'logements', 'projections-omphale', 'co2', 'artificialisation', 'logements-type', 'logements-periode', 'communes-demo', 'communes-structure', 'mobilite'];
   const parsed = await Promise.all(CSVS.map((f) => fetchCSV(`/data/ici2050/ici2050-${f}.csv`)));
-  REAL = { epci: {}, scot: {}, tsf: {} };
+  REAL = { epci: {}, scot: {}, tsf: {}, commune: {} };
   for (const rows of parsed) for (const r of rows) { const lvl = r.niveau; if (!REAL[lvl]) continue; const key = (lvl === 'scot' || lvl === 'tsf') ? norm(r.nom) : String(r.code); REAL[lvl][key] = Object.assign(REAL[lvl][key] || {}, r); }
   // Flux domicile-travail agrégé par territoire (entrant/sortant), pour la visu O-D
   try { FLUXOD = await fetch('/data/ici2050/ici2050-flux-od-agg.json').then((r) => r.ok ? r.json() : null); } catch { FLUXOD = null; }
@@ -123,7 +123,7 @@ export function fluxFlows(lvl, i, dir, n = 6) {
 }
 
 export const geoReady = () => !!GEO;
-export const names = (lvl) => GEO[lvl].names;
+export const names = (lvl) => (GEO && GEO[lvl]) ? GEO[lvl].names : [];
 export const typoOf = (lvl, i) => GEO[lvl].typo[i];
 export const count = (lvl) => GEO[lvl].n;
 export const allOptions = () => ALLOPTS;
@@ -151,6 +151,22 @@ export function mapTo(to, i, from) {
   return GEO[to].delaunay.find(c[0], c[1]);
 }
 
+// Classement réel des communes d'un territoire par poids de population (données commune réelles).
+export function communeRanking(lvl, i, y, topN = 4) {
+  let plvl = lvl, pi = i;
+  if (lvl === 'commune') { plvl = 'epci'; pi = parentOf('commune', i, 'epci'); }
+  if (pi == null || pi < 0) return null;
+  const kids = childrenOf(plvl, pi, 'commune');
+  if (!kids || !kids.length) return null;
+  const rows = kids.map((idx) => ({ idx, name: GEO.commune.names[idx], pop: val('pop_tot', 'commune', idx, y) || 0 }));
+  const tot = rows.reduce((a, r) => a + r.pop, 0) || 1;
+  rows.sort((a, b) => b.pop - a.pop);
+  const top = rows.slice(0, topN).map((r) => ({ idx: r.idx, name: r.name, pop: r.pop, share: r.pop / tot * 100 }));
+  const restRows = rows.slice(topN);
+  const restPop = restRows.reduce((a, r) => a + r.pop, 0);
+  return { total: tot, perimetre: plvl, perimetreIdx: pi, top, rest: { n: restRows.length, pop: restPop, share: restPop / tot * 100 } };
+}
+
 // --- Valeurs RÉELLES (CSV format large) avec repli sur le synthétique ---------
 // Millésimes disponibles par famille ; l'année demandée est calée sur le plus proche.
 const POPOBS = [1968, 1975, 1982, 1990, 1999, 2009, 2014, 2022];
@@ -176,9 +192,21 @@ const RMAP = {
   art_hab: (y) => `${snap(y, ARTYRS)}_artif_habitat`, art_act: (y) => `${snap(y, ARTYRS)}_artif_activite`, art_inf: (y) => `${snap(y, ARTYRS)}_artif_infrastructure`,
   mob_co2: () => '2023_co2_navetteurs',
 };
+// Colonnes réelles disponibles au niveau commune (le reste reste synthétique).
+// Colonnes réelles disponibles au niveau commune (données validées : démographie + ENAF).
+const COMMUNE_MAP = {
+  pop_tot: () => '2023_population', pop_proj: () => '2023_population',
+  pop_0_19: () => '2022_pop_moins20', pop_20_64: () => '2022_pop_20_64', pop_65p: () => '2022_pop_65plus',
+  solde_mig: () => '2020_solde_migratoire',
+};
 function realRaw(ind, lvl, i, y) {
-  if (!REAL || lvl === 'commune') return null; // commune : données thématiques non câblées (repli synthétique)
+  if (!REAL) return null;
   const row = REAL[lvl] && REAL[lvl][realKey(lvl, i)]; if (!row) return null;
+  if (lvl === 'commune') {
+    if (ind === 'solde_nat') { const n = row['2020_naissances'], d = row['2020_deces']; return n == null ? null : (n - (d || 0)); }
+    if (ind === 'art_flux') { const e = row['2023_conso_enaf']; return e == null ? null : e / 10000; } // m² -> ha
+    const cm = COMMUNE_MAP[ind]; if (!cm) return null; const col = cm(y); if (!col) return null; const v = row[col]; return v == null ? null : v;
+  }
   if (ind === 'pop_proj_evol') { const a = row['2022_pop_total'], b = row['2050_pop_total']; return a && b != null ? (b - a) / a * 100 : null; }
   if (ind === 'art_flux') { const ay = snap(y, ARTYRS); const h = row[`${ay}_artif_habitat`], a = row[`${ay}_artif_activite`], i2 = row[`${ay}_artif_infrastructure`]; return h == null ? null : (h + a + i2) / 10000; } // m² -> ha
   if (ind === 'flux_out' || ind === 'flux_in') {

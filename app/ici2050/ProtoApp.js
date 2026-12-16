@@ -236,7 +236,7 @@ export default function ProtoApp({ config } = {}) {
                         <Ctrls S={S} q={q} Gn={Gn} setYear={setYear} go={go} openSel={openSel} />
                         <div className="view">
                           <h3>{q.l}</h3>
-                          <div className="sub">{Gn[S.t]} · {S.y}{q.proj && S.y >= q.proj ? ' (projection)' : ''} · <b>cliquez un élément</b> pour le mettre en focus</div>
+                          <div className="sub">{Gn[S.t]} · {S.y}{q.proj && S.y >= q.proj ? ' (projection)' : ''}{q.nofocus ? '' : <> · <b>cliquez un élément</b> pour le mettre en focus</>}</div>
                           <div className="vgrid" style={{ gridTemplateColumns: q.cols || '1fr 1fr' }}>
                             {q.tiles.map((tl, j) => (
                               <div className="tile" key={j} style={tl.span ? { gridColumn: tl.span } : undefined}>
@@ -337,6 +337,7 @@ function SoonBox({ title, txt }) {
 // --- Tuiles ------------------------------------------------------------------
 function Tile({ tile, q, S, onFocus }) {
   if (tile.type === 'barres') return <TileBarres tile={tile} S={S} onFocus={onFocus} />;
+  if (tile.type === 'communes') return <TileCommunes tile={tile} S={S} onFocus={onFocus} />;
   if (tile.type === 'groupes') return <TileGroupes tile={tile} q={q} S={S} onFocus={onFocus} />;
   if (tile.type === 'cles') return <TileCles tile={tile} S={S} onFocus={onFocus} />;
   if (tile.type === 'serie') return <TileSerie tile={tile} q={q} S={S} onFocus={onFocus} />;
@@ -392,6 +393,28 @@ function TileBarres({ tile, S, onFocus }) {
           <span className="v">{G.fmt(k, s.v)}</span>
         </div>
       ); })}
+    </div>
+  );
+}
+
+// Classement dynamique des communes du territoire par poids de population (données réelles).
+function TileCommunes({ tile, S, onFocus }) {
+  const r = G.communeRanking(S.lvl, S.t, S.y, 4);
+  if (!r) return <div className="muted" style={{ padding: 8 }}>Pas de communes pour ce périmètre.</div>;
+  const rows = [
+    ...r.top.map((c) => ({ key: 'c' + c.idx, idx: c.idx, label: c.name, share: c.share })),
+    { key: 'autres', idx: null, label: `Autres communes (${r.rest.n})`, share: r.rest.share, rest: true },
+  ];
+  const mx = Math.max(...rows.map((x) => x.share), 1) * 1.1;
+  return (
+    <div>
+      {rows.map((x) => (
+        <div key={x.key} className="hb">
+          <span>{x.label}</span>
+          <span className="b"><i style={{ width: `${x.share / mx * 100}%`, background: x.rest ? '#9aa6b2' : C1 }} /></span>
+          <span className="v">{Math.round(x.share)} %</span>
+        </div>
+      ))}
     </div>
   );
 }
