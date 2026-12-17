@@ -10,6 +10,9 @@ import { buildQuestion } from './map';
 export default function AppEditableClient({ config: initialConfig, codeById, themeLocator, preview, previewId }) {
   const [config, setConfig] = useState(initialConfig);
   const didFocus = useRef(false);
+  // Dernière question focalisée (id Payload) : sert à ne naviguer que lors d'un CHANGEMENT de
+  // question, pas à chaque frappe sur la même.
+  const focusedPid = useRef(previewId ? String(previewId) : null);
 
   // Aperçu : focaliser la vue éditée AVANT le 1er rendu de ProtoApp (son état lit le hash).
   if (preview && previewId && typeof window !== 'undefined' && !didFocus.current) {
@@ -42,6 +45,13 @@ export default function AppEditableClient({ config: initialConfig, codeById, the
           return { ...th, qs };
         }),
       }));
+      // Naviguer l'aperçu vers la question en cours d'édition quand elle change (le message
+      // porte toujours doc.id, même si l'iframe ne se recharge pas). ProtoApp écoute hashchange.
+      const pid = String(doc.id);
+      if (focusedPid.current !== pid) {
+        focusedPid.current = pid;
+        try { window.location.hash = `th=${cfgThemeId}&q=q${pid}`; } catch (err2) { /* noop */ }
+      }
     };
     window.addEventListener('message', onMsg);
     // Handshake : signaler à Payload (fenêtre parente) que l'aperçu est prêt à recevoir les

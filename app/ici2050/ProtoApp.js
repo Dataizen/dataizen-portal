@@ -120,11 +120,16 @@ export default function ProtoApp({ config } = {}) {
     if (!window.location.hash) window.history.replaceState(null, '', enc(st));
     const onPop = () => { const s2 = parse(window.location.hash); if (s2.q) lastQ.current[s2.th] = s2.q; remember(s2); setS(s2); toastRule('back'); };
     window.addEventListener('popstate', onPop);
+    // hashchange : seul un changement EXTERNE du hash le déclenche (les navigations internes
+    // passent par history.pushState, qui n'émet pas l'événement). Sert l'aperçu live Payload,
+    // qui pose window.location.hash pour focaliser la question en cours d'édition.
+    const onHash = () => { const s2 = parse(window.location.hash); if (s2.q) lastQ.current[s2.th] = s2.q; remember(s2); setS(s2); };
+    window.addEventListener('hashchange', onHash);
     if (!firstToast.current) {
       firstToast.current = true;
       setTimeout(() => showToast('<b>Navigation</b> · cliquez partout. Une bulle rappelle la règle appliquée. <b>T</b> : choisir un territoire · <b>?</b> : toutes les règles.'), 300);
     }
-    return () => window.removeEventListener('popstate', onPop);
+    return () => { window.removeEventListener('popstate', onPop); window.removeEventListener('hashchange', onHash); };
   }, [ready, showToast, toastRule]);
 
   function remember(st) { const k = st.lvl + ':' + st.t; recent.current = [k, ...recent.current.filter((x) => x !== k)].slice(0, 8); }
