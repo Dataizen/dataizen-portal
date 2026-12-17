@@ -9,22 +9,22 @@ import { buildQuestion } from './map';
 
 export default function AppEditableClient({ config: initialConfig, codeById, themeLocator, preview, previewId }) {
   const [config, setConfig] = useState(initialConfig);
-  const didFocus = useRef(false);
   // Dernière question focalisée (id Payload) : sert à ne naviguer que lors d'un CHANGEMENT de
   // question, pas à chaque frappe sur la même.
   const focusedPid = useRef(previewId ? String(previewId) : null);
 
-  // Aperçu : focaliser la vue éditée AVANT le 1er rendu de ProtoApp (son état lit le hash).
-  if (preview && previewId && typeof window !== 'undefined' && !didFocus.current) {
-    didFocus.current = true;
-    for (const th of (initialConfig.TH || [])) {
-      const q = (th.qs || []).find((qq) => qq.pid === String(previewId));
-      if (q) { try { window.location.hash = `th=${th.id}&q=${q.id}`; } catch (e) { /* noop */ } break; }
-    }
-  }
-
   useEffect(() => {
     if (!preview || typeof window === 'undefined') return undefined;
+    // Focalisation initiale sur la question ciblée (previewId), DANS un effet et non pendant le
+    // render : Next repose le hash au moment de l'hydratation, ce qui effaçait un hash posé trop
+    // tôt (l'aperçu retombait sur la 1re question du 1er thème). Posé ici, il survit ; ProtoApp
+    // le lit au démarrage, ou le capte via hashchange s'il est déjà monté.
+    if (previewId) {
+      for (const th of (initialConfig.TH || [])) {
+        const q = (th.qs || []).find((qq) => qq.pid === String(previewId));
+        if (q) { try { window.location.hash = `th=${th.id}&q=${q.id}`; } catch (e) { /* noop */ } break; }
+      }
+    }
     // On n'accepte que les messages de l'admin (admin.<notre hôte>).
     const adminOrigin = `${window.location.protocol}//admin.${window.location.host}`;
     const onMsg = (e) => {
@@ -58,7 +58,7 @@ export default function AppEditableClient({ config: initialConfig, codeById, the
     // données ; sans ce message, Payload n'émet jamais l'état du formulaire.
     try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'payload-live-preview', ready: true }, '*'); } catch (err) { /* noop */ }
     return () => window.removeEventListener('message', onMsg);
-  }, [preview, codeById, themeLocator]);
+  }, [preview, previewId, initialConfig, codeById, themeLocator]);
 
   return <ProtoApp config={config} />;
 }
