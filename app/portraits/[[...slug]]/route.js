@@ -7,6 +7,7 @@
 //     liens avec le meme prefixe via PORTRAITS_BASE, et des URLs de cartes relatives).
 // force-dynamic : env et requete lus au runtime (meme image pour toutes les instances).
 import { notFound } from 'next/navigation';
+import { usageEnabled, recordEvent } from '../../../lib/usage-db';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,6 +42,19 @@ async function relayer(request, slug) {
   entetes.delete('content-encoding');
   entetes.delete('content-length');
   entetes.delete('transfer-encoding');
+
+  // Suivi d'usage anonyme : on ne compte que les navigations de PAGE (reponse HTML sur un
+  // GET reussi), pas les images de cartes, PDF ni appels d'etat. Sans ce traceur serveur,
+  // les portraits (servis par le proxy, hors layout Next) resteraient invisibles dans les
+  // stats. Respecte DNT / GPC. Fire-and-forget : le suivi ne doit jamais retarder ni casser
+  // la navigation. Aucune donnee personnelle (ni IP, ni identifiant, ni cookie).
+  try {
+    const dnt = request.headers.get('dnt') === '1' || request.headers.get('sec-gpc') === '1';
+    const html = (amont.headers.get('content-type') || '').includes('text/html');
+    if (!dnt && html && request.method === 'GET' && amont.status < 400 && usageEnabled()) {
+      recordEvent({ type: 'page', chemin: '/portraits' + (chemin ? '/' + chemin : '') }).catch(() => {});
+    }
+  } catch { /* silencieux */ }
 
   return new Response(amont.body, { status: amont.status, headers: entetes });
 }

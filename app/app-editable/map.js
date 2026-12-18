@@ -52,6 +52,9 @@ export function mapTile(t, codeById) {
   if (t.type === 'groupes') return { ...base, groups: [[t.titre || '', codes]] };
   if (t.type === 'flux') return { ...base, dir: t.direction === 'entrants' ? 'in' : 'out', ind: codes[0] };
   if (t.type === 'texte') return { ...base, html: lexToHtml(t.contenu) };
+  // Tuile dynamique : classement des communes du territoire affiché (calcul réel via
+  // G.communeRanking, aucun indicateur à saisir). Suit le territoire, comme la prod /ici2050.
+  if (t.type === 'communes') return { ...base, t: t.titre || 'Poids dans la population du territoire' };
   return { ...base, items: codes };
 }
 
