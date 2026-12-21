@@ -431,9 +431,14 @@ article.carte.actu .actu-img { width: calc(100% + 4rem); margin: 0 -2rem 1rem; h
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
   display: flex; gap: 1rem; align-items: center; justify-content: space-between;
   flex-wrap: wrap; padding: 0.85rem 1.2rem;
+  /* Retrait a gauche : laisse la place au bouton d'accessibilite (#dtz-a11y, en
+     bas a gauche), qui reste au premier plan, pour que le texte ne passe plus
+     dessous. Reduit en mobile ou le bouton se replie en icone. */
+  padding-left: 11rem;
   background: var(--bleu, #1f4e79); color: #fff;
   box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.18); font-size: 0.9rem;
 }
+@media (max-width: 640px) { .dtz-cookies { padding-left: 4.25rem; } }
 .dtz-cookies-txt { max-width: 70ch; line-height: 1.4; }
 .dtz-cookies-txt a { color: #fff; text-decoration: underline; }
 .dtz-cookies-actions { display: flex; gap: 0.6rem; flex-shrink: 0; }
