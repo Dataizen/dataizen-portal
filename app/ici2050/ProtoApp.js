@@ -200,8 +200,8 @@ export default function ProtoApp({ config } = {}) {
     <div className="ici-app" style={accentStyle}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="app">
+        <div className="logo"><small>Bourgogne<br />Franche<br />Comté</small><b>ICI 2050</b></div>
         <header className="hd">
-          <div className="logo"><small>Bourgogne<br />Franche<br />Comté</small><b>ICI 2050</b></div>
           <span className="seg">
             {Object.keys(G.LVLS).map((k) => (
               <span key={k} className={k === S.lvl ? 'on' : ''} onClick={() => setLevel(k)}>{G.LVLS[k].l}</span>
@@ -704,11 +704,11 @@ const CSS = `
   font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
 .ici-app *{box-sizing:border-box}
 .ici-app .booting{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);background:var(--bg)}
-.ici-app .app{width:100%;height:calc(100% - 52px);display:grid;grid-template-rows:52px 50px 1fr;background:var(--bg);position:relative}
-.ici-app .hd{display:flex;align-items:center;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
-.ici-app .logo{display:flex;flex-direction:column;border-radius:5px;overflow:hidden;white-space:nowrap;align-self:center;line-height:1;flex:none}
-.ici-app .logo small{background:#3a5bb0;color:#fff;font-size:7px;font-weight:800;line-height:1.18;letter-spacing:.05em;padding:4px 9px 3px;text-transform:uppercase}
-.ici-app .logo b{background:#16255a;color:#fff;font-size:13px;font-weight:800;letter-spacing:.06em;padding:3px 9px 4px}
+.ici-app .app{width:100%;height:calc(100% - 52px);display:grid;grid-template-columns:auto 1fr;grid-template-rows:52px 50px 1fr;background:var(--bg);position:relative}
+.ici-app .hd{grid-column:2;grid-row:1;display:flex;align-items:center;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
+.ici-app .logo{grid-column:1;grid-row:1 / 3;display:flex;flex-direction:column;white-space:nowrap;line-height:1}
+.ici-app .logo small{flex:1;display:flex;flex-direction:column;justify-content:center;background:#3a5bb0;color:#fff;font-size:10px;font-weight:800;line-height:1.28;letter-spacing:.07em;padding:8px 18px;text-transform:uppercase}
+.ici-app .logo b{display:flex;align-items:center;background:#16255a;color:#fff;font-size:21px;font-weight:800;letter-spacing:.09em;padding:10px 18px}
 .ici-app .terr{display:flex;align-items:center;gap:10px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);min-width:330px;cursor:pointer}
 .ici-app .terr:hover{filter:brightness(1.1)}
 .ici-app .terr:focus-visible{outline:2px solid #fff;outline-offset:1px}
@@ -722,7 +722,7 @@ const CSS = `
 .ici-app .seg span.on{background:var(--accent);color:#fff;font-weight:600}
 .ici-app .hd .sp{flex:1}
 .ici-app .ibtn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px;color:var(--ink2);cursor:pointer;white-space:nowrap}
-.ici-app .themes{display:flex;align-items:stretch;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.ici-app .themes{grid-column:2;grid-row:2;display:flex;align-items:stretch;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
 .ici-app .th{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 14px;font-size:12px;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent;min-width:92px}
 .ici-app .th .tpic{width:22px;height:22px;display:block;flex:none;color:inherit}
 .ici-app .th .tpic-fallback{border-radius:6px;background:#e9e9e4;position:relative}
@@ -732,7 +732,7 @@ const CSS = `
 .ici-app .th.on kbd{color:rgba(255,255,255,.7)}
 .ici-app .th.soon{opacity:.5}
 .ici-app .th kbd{position:absolute;top:3px;right:6px;font-size:9px;color:#aaa;font-family:inherit}
-.ici-app .body{display:grid;grid-template-columns:minmax(0,1fr) 410px;min-height:0}
+.ici-app .body{grid-column:1 / -1;grid-row:3;display:grid;grid-template-columns:minmax(0,1fr) 410px;min-height:0}
 .ici-app .main{display:flex;flex-direction:column;min-height:0;padding:14px 18px 10px}
 .ici-app .crumbs{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin:0;flex-wrap:wrap}
 .ici-app .crumbs a{color:var(--ink);text-decoration:none;padding:2px 6px;border-radius:4px;cursor:pointer}
