@@ -201,15 +201,20 @@ export default function ProtoApp({ config } = {}) {
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="app">
         <header className="hd">
-          <div className="logo">ICI 2050</div>
-          <TerrSearch lvl={S.lvl} t={S.t} onPick={pick} />
-          <span className="chip typo">{S.lvl === 'epci' ? G.typoOf(S.lvl, S.t) : G.LVLS[S.lvl].l}</span>
-          <span className="ibtn" onClick={() => openSel('terr')} title="Choisir un territoire sur la carte">Choisir sur la carte</span>
+          <div className="logo"><small>Bourgogne<br />Franche<br />Comté</small><b>ICI 2050</b></div>
           <span className="seg">
             {Object.keys(G.LVLS).map((k) => (
               <span key={k} className={k === S.lvl ? 'on' : ''} onClick={() => setLevel(k)}>{G.LVLS[k].l}</span>
             ))}
           </span>
+          <span className="ibtn" onClick={() => openSel('terr')} title="Choisir un territoire sur la carte">Choisir sur la carte</span>
+          <div className="terr" role="button" tabIndex={0} title="Rechercher ou choisir un territoire (carte et recherche)"
+            onClick={() => openSel('terr')}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSel('terr'); } }}>
+            <span className="q">⌕</span>
+            <span className="terrname">{G.names(S.lvl)[S.t]}</span>
+          </div>
+          <span className="chip typo">({S.lvl === 'epci' ? G.typoOf(S.lvl, S.t) : G.LVLS[S.lvl].l})</span>
           <div className="sp" />
           <span className="ibtn" onClick={() => window.history.back()} title="Retour arrière">↶ Retour</span>
           <span className="ibtn" onClick={() => setHelp(true)}>? Règles</span>
@@ -291,24 +296,6 @@ export default function ProtoApp({ config } = {}) {
         {toast && <div className="toast on" dangerouslySetInnerHTML={{ __html: toast }} />}
       </div>
     </div>
-  );
-}
-
-// --- Recherche de territoire (input + datalist) ------------------------------
-function TerrSearch({ lvl, t, onPick }) {
-  const ref = useRef(null);
-  const nameRef = useRef('');
-  nameRef.current = G.names(lvl)[t];
-  useEffect(() => { if (ref.current && document.activeElement !== ref.current) ref.current.value = nameRef.current; }, [lvl, t]);
-  const commit = (v) => { let r = G.lookup(v); if (!r) { const i = G.findByName(lvl, v); if (i >= 0) r = [lvl, i]; } if (r) { ref.current.blur(); onPick(r[0], r[1], r[0] === lvl ? 'terr' : 'search'); } };
-  return (
-    <label className="terr">
-      <span className="q">⌕</span>
-      <input ref={ref} list="ici-terrs" defaultValue={nameRef.current} placeholder="Commune, EPCI, SCOT…"
-        onFocus={(e) => { e.target.value = ''; }} onChange={(e) => commit(e.target.value)}
-        onBlur={(e) => { setTimeout(() => { if (document.activeElement !== e.target) e.target.value = nameRef.current; }, 150); }} />
-      <datalist id="ici-terrs">{G.allOptions().map((o, i) => <option key={i} value={o} />)}</datalist>
-    </label>
   );
 }
 
@@ -719,13 +706,16 @@ const CSS = `
 .ici-app .booting{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);background:var(--bg)}
 .ici-app .app{width:100%;height:calc(100% - 52px);display:grid;grid-template-rows:52px 50px 1fr;background:var(--bg);position:relative}
 .ici-app .hd{display:flex;align-items:center;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
-.ici-app .logo{font-weight:800;font-size:18px;letter-spacing:.02em;color:var(--accent);white-space:nowrap}
-.ici-app .logo small{font-weight:500;color:var(--ink2);font-size:12px;margin-left:6px}
-.ici-app .terr{display:flex;align-items:center;gap:10px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);min-width:330px}
-.ici-app .terr .q{color:var(--ink2)}
-.ici-app .terr input{border:0;background:transparent;font:inherit;font-weight:700;width:230px;outline:none;color:var(--ink)}
+.ici-app .logo{display:flex;flex-direction:column;border-radius:5px;overflow:hidden;white-space:nowrap;align-self:center;line-height:1;flex:none}
+.ici-app .logo small{background:#3a5bb0;color:#fff;font-size:7px;font-weight:800;line-height:1.18;letter-spacing:.05em;padding:4px 9px 3px;text-transform:uppercase}
+.ici-app .logo b{background:#16255a;color:#fff;font-size:13px;font-weight:800;letter-spacing:.06em;padding:3px 9px 4px}
+.ici-app .terr{display:flex;align-items:center;gap:10px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);min-width:330px;cursor:pointer}
+.ici-app .terr:hover{filter:brightness(1.1)}
+.ici-app .terr:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.ici-app .terr .q{color:#fff;font-weight:700}
+.ici-app .terr .terrname{color:#fff;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ici-app .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
-.ici-app .chip.typo{background:#fbefe0;color:#8a5414}
+.ici-app .chip.typo{background:transparent;color:var(--ink);font-weight:400;padding:0}
 .ici-app .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
 .ici-app .seg span{padding:5px 11px;font-size:12px;color:var(--ink2);border-right:1px solid var(--line);cursor:pointer;white-space:nowrap}
 .ici-app .seg span:last-child{border-right:0}
