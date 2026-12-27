@@ -1,5 +1,5 @@
 import { getPage, getPagePreview, renderContent, renderBlocs, getThematiques } from '../../../lib/directus';
-import { getSession, isAdmin } from '../../../lib/session';
+import { getSession, isAdmin, accesPage } from '../../../lib/session';
 import { assetUrl } from '../../../lib/themes';
 import { notFound, redirect } from 'next/navigation';
 import RapportLayout from '../../../components/RapportLayout';
@@ -19,6 +19,11 @@ export default async function PageEditoriale({ params }) {
   const estAdmin = !!(session && isAdmin(session));
   // Page publiée mais « réservée aux admins » : 404 pour tout non-admin.
   if (page && page.admin_seulement && !estAdmin) notFound();
+  // Page réservée à des groupes : 404 pour qui n'est ni admin ni membre d'un groupe.
+  if (page && Array.isArray(page.groupes) && page.groupes.length) {
+    const chemins = page.groupes.map((g) => (g && typeof g === 'object' ? g.chemin : null)).filter(Boolean);
+    if (!accesPage(session, chemins)) notFound();
+  }
   // Aperçu Directus (oeil) d'un brouillon : si la page publiée n'existe pas mais
   // qu'un admin est connecté (aperçu depuis l'iframe même domaine), on rend le
   // brouillon avec un bandeau. Un visiteur non connecté garde un 404.

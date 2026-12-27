@@ -112,8 +112,9 @@ export default async function RootLayout({ children }) {
   const settings = await getSettings();
   const session = await getSession();
   const estAdmin = isAdmin(session);
-  const navPages = await getNavPages(estAdmin);
-  const footerPages = await getFooterPages(estAdmin);
+  const groupesUser = (session && Array.isArray(session.groups)) ? session.groups : [];
+  const navPages = await getNavPages(estAdmin, groupesUser);
+  const footerPages = await getFooterPages(estAdmin, groupesUser);
   const aDesActualites = (await getActualites(1)).length > 0;
   const site = settings?.site_name || process.env.NEXT_PUBLIC_SITE_NAME || 'Dataizen';
   const css = themeCss(settings);

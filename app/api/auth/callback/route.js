@@ -38,6 +38,9 @@ export async function GET(request) {
   res.cookies.set(COOKIE, sign({
     email: me.email,
     name: me.name || me.preferred_username,
+    // Chemins des groupes Keycloak (mapper full.path sur le client portal) : pilotent
+    // l'accès aux pages réservées. Absent si le mapper n'est pas posé : liste vide.
+    groups: Array.isArray(me.groups) ? me.groups : [],
     exp: Math.floor(Date.now() / 1000) + 8 * 3600,
   }), { httpOnly: true, secure: true, maxAge: 8 * 3600, path: '/' });
   res.cookies.set('dtz_state', '', { maxAge: 0, path: '/' });
