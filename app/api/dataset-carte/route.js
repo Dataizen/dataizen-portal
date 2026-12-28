@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { getSession, isAdmin, accesDonnees } from '../../../lib/session';
+import { groupesDataset } from '../../../lib/ckan';
 
 // Config de carte multi-sources pour une fiche : points datastore (défaut),
 // service WMS et service WFS de MapServer, en couches activables. L'utilisateur
@@ -21,6 +23,17 @@ export async function GET(request) {
     });
     if (!pr.ok) return NextResponse.json({ error: 'introuvable' }, { status: 404 });
     const pkg = (await pr.json()).result;
+    // Jeu privé : garder la carte. Restreint (avec groupes) -> membre/admin/déposant ;
+    // brouillon privé -> admin/déposant.
+    if (pkg.private) {
+      const session = await getSession();
+      const deposant = (pkg.extras || []).find((e) => (e.key || e.name) === 'depose_par')?.value;
+      const groupes = groupesDataset(pkg);
+      const ok = groupes.length > 0
+        ? accesDonnees(session, groupes, deposant)
+        : (!!session && (isAdmin(session) || deposant === session.email));
+      if (!ok) return NextResponse.json({ error: 'non autorisé' }, { status: 403 });
+    }
     const org = pkg.organization?.name;
     const rid = (pkg.resources || []).find((r) => r.datastore_active)?.id;
 

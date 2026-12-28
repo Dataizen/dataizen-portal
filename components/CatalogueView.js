@@ -1,14 +1,52 @@
-import { searchDatasets, CKAN_PUBLIC } from '../lib/ckan';
+import { searchDatasets, searchRestricted, groupesDataset, CKAN_PUBLIC } from '../lib/ckan';
 import { extrasToObject, THEME_CODES, themeCode } from '../lib/metadata';
 import { formatTaille, tailleDataset } from '../lib/format';
 import { getPays, profil } from '../lib/territoires';
 import FacetteCarteTerritoire from './FacetteCarteTerritoire';
 import { translate, DEFAULT_LANG } from '../lib/i18n';
+import { getSession, accesDonnees } from '../lib/session';
 
 // vrai si le jeu est périmé (extra validite_fin dépassée)
 function estPerime(d, aujourdhui) {
   const fin = extrasToObject(d.extras).validite_fin;
   return !!(fin && /^\d{4}-\d{2}-\d{2}$/.test(fin) && fin < aujourdhui);
+}
+
+// Carte d'un jeu dans le catalogue. verrouille = jeu restreint auquel l'utilisateur
+// courant n'a pas accès : la fiche reste visible (métadonnées), la donnée est bloquée.
+function Carte({ d, aujourdhui, t, verrouille }) {
+  return (
+    <article className={`carte${verrouille ? ' verrouille' : ''}`}>
+      <h3><a href={`/dataset/${d.name}`}>{d.title || d.name}</a>
+        {verrouille && (
+          <span className="badge verrou" title={t('catalogue.restrictedTitle')}>🔒 {t('catalogue.restrictedBadge')}</span>
+        )}
+        {estPerime(d, aujourdhui) && (
+          <span className="badge perime" title={t('catalogue.expiredTitle')}>{t('catalogue.expiredBadge')}</span>
+        )}
+        {(d.extras || []).some((e) => e.key === 'dolfin_mapping') && (
+          <span className="badge" title={t('catalogue.harmonizedTitle')}>{t('catalogue.harmonizedBadge')}</span>
+        )}
+        {(() => {
+          const u = (d.extras || []).find((e) => e.key === 'usages_instances');
+          return u && u.value ? (
+            <span className="badge" title={t('catalogue.usedTitle', { n: u.value })}>{t('catalogue.usedBadge')}</span>
+          ) : null;
+        })()}
+      </h3>
+      {d.notes && <p>{d.notes.length > 220 ? d.notes.slice(0, 220) + '…' : d.notes}</p>}
+      <p className="meta">
+        {d.organization?.title || t('catalogue.noOrganizationName')}
+        {' · '}
+        {[...new Set((d.resources || []).map((res) => res.format).filter(Boolean))].map((f) => (
+          <span className="badge" key={f}>{f}</span>
+        ))}
+        {tailleDataset(d.resources) && (
+          <span title={t('catalogue.totalWeightTitle')}>{' · '}{formatTaille(tailleDataset(d.resources))}</span>
+        )}
+      </p>
+    </article>
+  );
 }
 
 // Vue catalogue (recherche + facettes + résultats), rendue côté serveur.
@@ -182,6 +220,12 @@ export default async function CatalogueView({ sp, orgs = null, lang = DEFAULT_LA
   const aujourdhui = new Date().toISOString().slice(0, 10);
 
   const r = await searchDatasets({ q, organization, format, theme, tags, territoire, territoireRegion, perime, harmonise, utilise, orgs, start, rows });
+  // Jeux restreints (private + groupes) : affichés en tête sur la 1re page, verrouillés
+  // pour les non-membres. La recherche publique (sans jeton) ne les renvoie jamais.
+  const session = await getSession();
+  const restreints = start === 0
+    ? ((await searchRestricted({ q, organization, format, theme, tags, territoire, territoireRegion, perime, harmonise, utilise, orgs, rows: 200 })).results || [])
+    : [];
   const params = {
     ...(q && { q }), ...(organization && { organization }),
     ...(format && { format }), ...(theme && { theme }),
@@ -223,35 +267,12 @@ export default async function CatalogueView({ sp, orgs = null, lang = DEFAULT_LA
         </aside>
 
         <section>
-          <p className="meta">{t('catalogue.results', { n: r.count })}</p>
+          <p className="meta">{t('catalogue.results', { n: r.count + restreints.length })}</p>
+          {restreints.map((d) => (
+            <Carte key={d.name} d={d} aujourdhui={aujourdhui} t={t} verrouille={!accesDonnees(session, groupesDataset(d), extrasToObject(d.extras).depose_par)} />
+          ))}
           {r.results.map((d) => (
-            <article className="carte" key={d.name}>
-              <h3><a href={`/dataset/${d.name}`}>{d.title || d.name}</a>
-                {estPerime(d, aujourdhui) && (
-                  <span className="badge perime" title={t('catalogue.expiredTitle')}>{t('catalogue.expiredBadge')}</span>
-                )}
-                {(d.extras || []).some((e) => e.key === 'dolfin_mapping') && (
-                  <span className="badge" title={t('catalogue.harmonizedTitle')}>{t('catalogue.harmonizedBadge')}</span>
-                )}
-                {(() => {
-                  const u = (d.extras || []).find((e) => e.key === 'usages_instances');
-                  return u && u.value ? (
-                    <span className="badge" title={t('catalogue.usedTitle', { n: u.value })}>{t('catalogue.usedBadge')}</span>
-                  ) : null;
-                })()}
-              </h3>
-              {d.notes && <p>{d.notes.length > 220 ? d.notes.slice(0, 220) + '…' : d.notes}</p>}
-              <p className="meta">
-                {d.organization?.title || t('catalogue.noOrganizationName')}
-                {' · '}
-                {[...new Set((d.resources || []).map((res) => res.format).filter(Boolean))].map((f) => (
-                  <span className="badge" key={f}>{f}</span>
-                ))}
-                {tailleDataset(d.resources) && (
-                  <span title={t('catalogue.totalWeightTitle')}>{' · '}{formatTaille(tailleDataset(d.resources))}</span>
-                )}
-              </p>
-            </article>
+            <Carte key={d.name} d={d} aujourdhui={aujourdhui} t={t} verrouille={false} />
           ))}
           <div className="pagination">
             {start > 0 && (

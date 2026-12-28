@@ -29,6 +29,8 @@
   "catalogue.department": "Kommune: {n}",
   "catalogue.departmentList": "Liste over kommuner",
   "catalogue.dolfinHarmonization": "DOLFIN-harmonisering",
+  "catalogue.restrictedBadge": "Forbeholdt",
+  "catalogue.restrictedTitle": "Datasæt forbeholdt grupper: metadata synlige, data låst",
   "catalogue.expiredBadge": " Udløbet",
   "catalogue.expiredOnly": "Kun udløbne",
   "catalogue.expiredTitle": "Udløbne data (gyldighed overskredet)",
@@ -634,5 +636,13 @@
   "usages.typeGraphique": "diagram",
   "usages.typeGraphiquePlural": "diagrammer",
   "usages.typeTableauBord": "dashboard",
-  "usages.typeTableauBordPlural": "dashboards"
+  "usages.typeTableauBordPlural": "dashboards",
+  "dataset.restricted": "Forbeholdt grupper",
+  "dataset.restrictedTitle": "Begrænset adgang",
+  "dataset.restrictedExplain": "Dette datasæts metadata er offentlige, men dataene er forbeholdt visse grupper. Hvis du mener, du bør have adgang, så anmod nedenfor.",
+  "dataset.requestAccess": "Anmod om adgang",
+  "dataset.requestAccessSending": "Sender…",
+  "dataset.requestAccessSent": "Anmodning sendt",
+  "dataset.requestAccessLogin": "Log ind for at anmode om adgang",
+  "dataset.requestAccessError": "Afsendelse mislykkedes, prøv igen"
 }

@@ -29,6 +29,8 @@
   "catalogue.department": "Département : {n}",
   "catalogue.departmentList": "Liste des départements",
   "catalogue.dolfinHarmonization": "Harmonisation DOLFIN",
+  "catalogue.restrictedBadge": "Réservé",
+  "catalogue.restrictedTitle": "Jeu réservé à des groupes : fiche visible, données verrouillées",
   "catalogue.expiredBadge": " Périmé",
   "catalogue.expiredOnly": "Périmés seulement",
   "catalogue.expiredTitle": "Données périmées (fin de validité dépassée)",
@@ -668,5 +670,13 @@
   "usages.typeGraphique": "graphique",
   "usages.typeGraphiquePlural": "graphiques",
   "usages.typeTableauBord": "tableau de bord",
-  "usages.typeTableauBordPlural": "tableaux de bord"
+  "usages.typeTableauBordPlural": "tableaux de bord",
+  "dataset.restricted": "Réservé à des groupes",
+  "dataset.restrictedTitle": "Accès restreint",
+  "dataset.restrictedExplain": "Les métadonnées de ce jeu sont publiques, mais ses données sont réservées à certains groupes. Si vous pensez devoir y accéder, demandez-le ci-dessous.",
+  "dataset.requestAccess": "Demander l'accès",
+  "dataset.requestAccessSending": "Envoi…",
+  "dataset.requestAccessSent": "Demande envoyée",
+  "dataset.requestAccessLogin": "Connectez-vous pour demander l'accès",
+  "dataset.requestAccessError": "Échec de l'envoi, réessayez"
 }

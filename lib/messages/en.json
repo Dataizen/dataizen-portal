@@ -29,6 +29,8 @@
   "catalogue.department": "Department: {n}",
   "catalogue.departmentList": "List of departments",
   "catalogue.dolfinHarmonization": "DOLFIN harmonisation",
+  "catalogue.restrictedBadge": "Restricted",
+  "catalogue.restrictedTitle": "Dataset reserved to groups: metadata visible, data locked",
   "catalogue.expiredBadge": " Expired",
   "catalogue.expiredOnly": "Expired only",
   "catalogue.expiredTitle": "Expired data (validity end date passed)",
@@ -634,5 +636,13 @@
   "usages.typeGraphique": "chart",
   "usages.typeGraphiquePlural": "charts",
   "usages.typeTableauBord": "dashboard",
-  "usages.typeTableauBordPlural": "dashboards"
+  "usages.typeTableauBordPlural": "dashboards",
+  "dataset.restricted": "Restricted to groups",
+  "dataset.restrictedTitle": "Restricted access",
+  "dataset.restrictedExplain": "This dataset's metadata is public, but its data is reserved to some groups. If you think you should have access, request it below.",
+  "dataset.requestAccess": "Request access",
+  "dataset.requestAccessSending": "Sending…",
+  "dataset.requestAccessSent": "Request sent",
+  "dataset.requestAccessLogin": "Sign in to request access",
+  "dataset.requestAccessError": "Sending failed, try again"
 }

@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation';
-import { getDataset, getDatasetPrivileged, previewDatastore, previewDatastorePrivileged, CKAN_PUBLIC, listLicenses } from '../../../lib/ckan';
+import { getDataset, getDatasetPrivileged, previewDatastore, previewDatastorePrivileged, groupesDataset, CKAN_PUBLIC, listLicenses } from '../../../lib/ckan';
 import { detectGeo } from '../../../lib/geo';
 import { getReusesForDataset } from '../../../lib/directus';
-import { getSession, isAdmin } from '../../../lib/session';
+import { getSession, isAdmin, accesDonnees } from '../../../lib/session';
+import DemanderAcces from '../../../components/DemanderAcces';
 import { METADATA_FIELDS, extrasToObject, fieldLabel, optionLabelByValue } from '../../../lib/metadata';
 import { formatTaille, tailleDataset } from '../../../lib/format';
 import { suggestionsFromMapping } from '../../../lib/dolfin';
@@ -72,7 +73,13 @@ export default async function FicheDataset({ params }) {
   // réservée au déposant ou à un admin (sinon on ne divulgue pas son existence).
   let d = null;
   try { d = await getDataset(name); } catch { d = null; }
-  if (!d && session) d = await getDatasetPrivileged(name);
+  if (!d) {
+    // Lecture privilégiée : on révèle un jeu privé à l'anonyme UNIQUEMENT s'il est
+    // RESTREINT (fiche verrouillée, métadonnées publiques). Un brouillon privé sans
+    // groupe reste réservé au déposant / admin (session requise).
+    const dp = await getDatasetPrivileged(name);
+    if (dp && (groupesDataset(dp).length > 0 || session)) d = dp;
+  }
   if (!d) notFound();
   const extras = extrasToObject(d.extras);
   // Modèle DOLFIN d'harmonisation appliqué (extra dolfin_mapping) : type + schéma
@@ -97,7 +104,33 @@ export default async function FicheDataset({ params }) {
     && extras.dolfin_model_latest_rev !== extras.dolfin_model_rev;
   const dolfinChangedBy = extras.dolfin_model_changed_by;
   const isOwner = !!session && extras.depose_par === session.email;
-  if (d.private && !admin && !isOwner) notFound();
+  const groupes = groupesDataset(d);
+  const restreint = groupes.length > 0;
+  // Brouillon privé (sans groupe d'accès) : réservé à l'admin / au déposant, comme avant.
+  if (d.private && !restreint && !admin && !isOwner) notFound();
+  // Jeu restreint : métadonnées visibles de tous, données verrouillées pour les non-membres.
+  const autorise = !restreint || accesDonnees(session, groupes, extras.depose_par);
+  if (restreint && !autorise) {
+    return (
+      <div>
+        <p className="meta"><a href="/catalogue">{t('dataset.backToCatalogue')}</a></p>
+        <h1>{d.title || d.name}</h1>
+        {d.notes && <p>{d.notes}</p>}
+        <div className="carte">
+          <dl className="fiche">
+            <dt>{t('dataset.organization')}</dt><dd>{d.organization?.title || '-'}</dd>
+            <dt>{t('dataset.visibility')}</dt><dd>{t('dataset.restricted')}</dd>
+            {extras.depose_par && (<><dt>{t('dataset.depositedBy')}</dt><dd>{extras.depose_par}</dd></>)}
+          </dl>
+        </div>
+        <div className="carte verrouille">
+          <h2>🔒 {t('dataset.restrictedTitle')}</h2>
+          <p>{t('dataset.restrictedExplain')}</p>
+          <DemanderAcces dataset={d.name} connecte={!!session} />
+        </div>
+      </div>
+    );
+  }
   const resDatastore = (d.resources || []).find((r) => r.datastore_active);
   // Jeu privé (déjà réservé à l'admin/déposant ci-dessus) : aperçu via le jeton d'édition,
   // car l'aperçu public ne peut pas lire une ressource privée.
@@ -214,7 +247,7 @@ export default async function FicheDataset({ params }) {
           <dt>{t('dataset.organization')}</dt><dd>{d.organization?.title || '-'}</dd>
           <dt>{t('dataset.license')}</dt><dd>{d.license_title || '-'}</dd>
           <dt>{t('dataset.lastModified')}</dt><dd>{(d.metadata_modified || '').slice(0, 10)}</dd>
-          <dt>{t('dataset.visibility')}</dt><dd>{d.private ? t('dataset.private') : t('dataset.public')}</dd>
+          <dt>{t('dataset.visibility')}</dt><dd>{restreint ? t('dataset.restricted') : d.private ? t('dataset.private') : t('dataset.public')}</dd>
           {extras.valide === 'oui' && (
             <><dt>{t('dataset.validation')}</dt><dd>
               <span className="badge">{t('dataset.validated')}</span>
@@ -285,8 +318,10 @@ export default async function FicheDataset({ params }) {
           <p className="meta">
             <span className="badge">{r.format || '?'}</span>
             {formatTaille(r.size) ? ` ${formatTaille(r.size)} · ` : ' '}
-            <a href={r.url}>{t('dataset.download')}</a>
-            {r.datastore_active && (
+            {/* Jeu restreint = privé dans CKAN : le lien direct échouerait pour un membre
+                (non authentifié côté CKAN). On sert par le proxy portail gardé. */}
+            <a href={restreint ? `/api/resource/download?rid=${r.id}` : r.url}>{t('dataset.download')}</a>
+            {r.datastore_active && !restreint && (
               <> · <a href={`${CKAN_PUBLIC}/api/3/action/datastore_search?resource_id=${r.id}&limit=100`}>{t('dataset.datastoreApi')}</a></>
             )}
           </p>

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getSession, isAdmin } from '../../../../lib/session';
+import { getSession, isAdmin, accesDonnees } from '../../../../lib/session';
+import { groupesDataset } from '../../../../lib/ckan';
 
 // Exploration d'une ressource datastore : recherche EN SOUS-CHAÎNE (ILIKE), filtres
 // par colonne, tri et pagination, servis côté serveur (adapté aux gros jeux). La
@@ -42,10 +43,14 @@ export async function GET(request) {
   }
   if (pkg.private) {
     const session = await getSession();
-    const deposant = (pkg.extras || []).find((e) => e.key === 'depose_par')?.value;
-    if (!session || (!isAdmin(session) && deposant !== session.email)) {
-      return NextResponse.json({ error: 'non autorisé' }, { status: 403 });
-    }
+    const deposant = (pkg.extras || []).find((e) => (e.key || e.name) === 'depose_par')?.value;
+    const groupes = groupesDataset(pkg);
+    // Jeu restreint (avec groupes) : membre d'un groupe autorisé, admin ou déposant.
+    // Brouillon privé sans groupe : admin ou déposant seulement, comme avant.
+    const ok = groupes.length > 0
+      ? accesDonnees(session, groupes, deposant)
+      : (!!session && (isAdmin(session) || deposant === session.email));
+    if (!ok) return NextResponse.json({ error: 'non autorisé' }, { status: 403 });
   }
 
   // colonnes réelles : sert de liste blanche pour tout nom de colonne utilisé en SQL

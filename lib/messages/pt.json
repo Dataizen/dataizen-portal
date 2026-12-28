@@ -29,6 +29,8 @@
   "catalogue.department": "Distrito: {n}",
   "catalogue.departmentList": "Lista de distritos",
   "catalogue.dolfinHarmonization": "Harmonização DOLFIN",
+  "catalogue.restrictedBadge": "Reservado",
+  "catalogue.restrictedTitle": "Conjunto reservado a grupos: ficha visível, dados bloqueados",
   "catalogue.expiredBadge": " Caducado",
   "catalogue.expiredOnly": "Apenas caducados",
   "catalogue.expiredTitle": "Dados caducados (fim de validade ultrapassado)",
@@ -634,5 +636,13 @@
   "usages.typeGraphique": "gráfico",
   "usages.typeGraphiquePlural": "gráficos",
   "usages.typeTableauBord": "painel",
-  "usages.typeTableauBordPlural": "painéis"
+  "usages.typeTableauBordPlural": "painéis",
+  "dataset.restricted": "Reservado a grupos",
+  "dataset.restrictedTitle": "Acesso restrito",
+  "dataset.restrictedExplain": "Os metadados deste conjunto são públicos, mas os dados estão reservados a alguns grupos. Se acha que deve ter acesso, solicite abaixo.",
+  "dataset.requestAccess": "Solicitar acesso",
+  "dataset.requestAccessSending": "A enviar…",
+  "dataset.requestAccessSent": "Pedido enviado",
+  "dataset.requestAccessLogin": "Inicie sessão para solicitar acesso",
+  "dataset.requestAccessError": "Falha no envio, tente de novo"
 }
