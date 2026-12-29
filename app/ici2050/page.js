@@ -33,7 +33,7 @@ export default async function Page() {
 
   // Accès par groupe, réglé dans le back-office (collection applications) par un admin
   // d'instance. Public par défaut (app non configurée = comportement historique).
-  const { autorise, connecte } = await gardeApplication('ici2050');
+  const { autorise, connecte } = await gardeApplication('app-ici2050');
   if (!autorise) {
     if (!connecte) redirect('/api/auth/login?returnTo=/ici2050');
     notFound();
