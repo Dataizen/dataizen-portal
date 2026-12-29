@@ -4,8 +4,7 @@
 // futurs contours et datastore CKAN). Données et contours fictifs à ce stade.
 import { notFound, redirect } from 'next/navigation';
 import ProtoApp from './ProtoApp';
-import { getSession, accesPage } from '../../lib/session';
-import { getApplicationAcces } from '../../lib/directus';
+import { gardeApplication } from '../../lib/app-access';
 
 // Drapeau par instance : la route (et /app via la reecriture) n'existe que si
 // le module est active pour l'instance. PORTAL_APPS est une liste separee par
@@ -33,16 +32,11 @@ export default async function Page() {
   if (!appActive('app-ici2050')) notFound();
 
   // Accès par groupe, réglé dans le back-office (collection applications) par un admin
-  // d'instance : public par défaut, ou réservé aux membres d'un groupe Keycloak. Si le
-  // réglage est absent (app non configurée), l'application reste publique (comportement
-  // historique). admin d'instance = toujours autorisé (accesPage).
-  const { acces, groupes } = await getApplicationAcces('ici2050');
-  if (acces === 'groupe' && groupes.length) {
-    const session = await getSession();
-    if (!accesPage(session, groupes)) {
-      if (!session) redirect('/api/auth/login?returnTo=/ici2050');
-      notFound();
-    }
+  // d'instance. Public par défaut (app non configurée = comportement historique).
+  const { autorise, connecte } = await gardeApplication('ici2050');
+  if (!autorise) {
+    if (!connecte) redirect('/api/auth/login?returnTo=/ici2050');
+    notFound();
   }
   return <ProtoApp />;
 }

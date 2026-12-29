@@ -8,6 +8,7 @@
 // force-dynamic : env et requete lus au runtime (meme image pour toutes les instances).
 import { notFound } from 'next/navigation';
 import { usageEnabled, recordEvent } from '../../../lib/usage-db';
+import { gardeApplication } from '../../../lib/app-access';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,18 @@ function portraitsActif() {
 
 async function relayer(request, slug) {
   if (!portraitsActif()) notFound();
+
+  // Accès par groupe, réglé dans le back-office (collection applications, slug portraits).
+  // Public par défaut. Restreint : visiteur non connecté redirigé vers le login (sur le
+  // chemin demandé), connecté hors groupe 404. Appliqué avant tout relais à l'amont.
+  const { autorise, connecte } = await gardeApplication('portraits');
+  if (!autorise) {
+    if (!connecte) {
+      const retour = new URL(request.url).pathname;
+      return Response.redirect(new URL(`/api/auth/login?returnTo=${retour}`, request.url), 302);
+    }
+    notFound();
+  }
 
   const chemin = (slug || []).map(encodeURIComponent).join('/');
   const { search } = new URL(request.url);
