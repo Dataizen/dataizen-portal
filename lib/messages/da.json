@@ -644,5 +644,12 @@
   "dataset.requestAccessSending": "Sender…",
   "dataset.requestAccessSent": "Anmodning sendt",
   "dataset.requestAccessLogin": "Log ind for at anmode om adgang",
-  "dataset.requestAccessError": "Afsendelse mislykkedes, prøv igen"
+  "dataset.requestAccessError": "Afsendelse mislykkedes, prøv igen",
+  "edit.vis_restricted": "Forbeholdt grupper",
+  "edit.groups_help": "Markér de grupper, hvis medlemmer må se dataene.",
+  "edit.groups_none": "Ingen gruppe tilgængelig. Opret en i back-office (Adgang).",
+  "deposit.vis_restricted": "Forbeholdt grupper",
+  "deposit.reserve_groups": "Forbehold grupper (ellers en privat kladde)",
+  "deposit.groups_help": "Markér de grupper, hvis medlemmer må se dataene.",
+  "deposit.groups_none": "Ingen gruppe tilgængelig for dig."
 }

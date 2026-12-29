@@ -644,5 +644,12 @@
   "dataset.requestAccessSending": "A enviar…",
   "dataset.requestAccessSent": "Pedido enviado",
   "dataset.requestAccessLogin": "Inicie sessão para solicitar acesso",
-  "dataset.requestAccessError": "Falha no envio, tente de novo"
+  "dataset.requestAccessError": "Falha no envio, tente de novo",
+  "edit.vis_restricted": "Reservado a grupos",
+  "edit.groups_help": "Marque os grupos cujos membros poderão aceder aos dados.",
+  "edit.groups_none": "Nenhum grupo disponível. Crie um no back-office (Acesso).",
+  "deposit.vis_restricted": "Reservado a grupos",
+  "deposit.reserve_groups": "Reservar a grupos (caso contrário, rascunho privado)",
+  "deposit.groups_help": "Marque os grupos cujos membros poderão aceder aos dados.",
+  "deposit.groups_none": "Nenhum grupo disponível para si."
 }

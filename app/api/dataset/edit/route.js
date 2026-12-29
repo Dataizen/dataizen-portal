@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
-import { getSession, isAdmin } from '../../../../lib/session';
+import { getSession, isAdmin, filtrerCheminsGroupes } from '../../../../lib/session';
 import { valuesToExtras } from '../../../../lib/metadata';
+import { groupesDataset, poserGroupesExtra } from '../../../../lib/ckan';
+import { getGroupes } from '../../../../lib/directus';
 
 // Édition intégrée des métadonnées : admins de l'instance et déposant du dataset.
 const CKAN = process.env.CKAN_INTERNAL_URL || 'http://ckan:5000';
@@ -36,9 +38,27 @@ export async function POST(request) {
     patch.tags = values.tags.split(',').map((t) => t.trim()).filter(Boolean)
       .slice(0, 15).map((t) => ({ name: t.slice(0, 100) }));
   }
-  if (admin && (values.visibility === 'private' || values.visibility === 'public')) {
-    patch.private = values.visibility === 'private';
+  // Visibilité et restriction par groupes.
+  //  - « restreint » (admin ou déposant) : privé + extra `groupes` (bornés : un déposant
+  //    ne réserve qu'à des groupes dont il est membre ; un admin à tout groupe de l'instance).
+  //  - « public » : publication, réservée aux admins ; lève la restriction.
+  //  - « private » (brouillon) : admin ou déposant ; lève la restriction.
+  //  - absent : on ne touche ni à la visibilité ni aux groupes.
+  const vis = values.visibility;
+  let groupes = groupesDataset(pkg); // inchangé par défaut
+  if (vis === 'restreint') {
+    const tous = (await getGroupes()).map((g) => g.chemin);
+    groupes = filtrerCheminsGroupes(session, admin, values.groupes, tous);
+    if (groupes.length === 0) {
+      return NextResponse.json({ error: 'aucun groupe valide pour la restriction' }, { status: 400 });
+    }
+    patch.private = true;
+  } else if (vis === 'public') {
+    if (admin) { patch.private = false; groupes = []; }
+  } else if (vis === 'private') {
+    patch.private = true; groupes = [];
   }
+  patch.extras = poserGroupesExtra(patch.extras, groupes);
   if (typeof values.license_id === 'string' && /^[a-zA-Z0-9._-]{0,100}$/.test(values.license_id)) {
     patch.license_id = values.license_id;
   }

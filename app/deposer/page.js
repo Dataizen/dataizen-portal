@@ -1,5 +1,6 @@
 import { listOrganizations, listLicenses, listDeposits } from '../../lib/ckan';
 import { getSession, isAdmin } from '../../lib/session';
+import { getGroupes } from '../../lib/directus';
 import { METADATA_FIELDS } from '../../lib/metadata';
 import DepositForm from '../../components/DepositForm';
 import { getLang, translate, LANGS } from '../../lib/i18n';
@@ -22,11 +23,15 @@ export default async function Deposer() {
   }
   const admin = isAdmin(session);
   const instanceOrg = process.env.INSTANCE_NAME || 'dataizen';
-  const [organizations, licenses, depots] = await Promise.all([
+  const [organizations, licenses, depots, tousGroupes] = await Promise.all([
     admin ? listOrganizations() : Promise.resolve([]),
     listLicenses(),
     listDeposits({ email: session.email, admin, org: instanceOrg }),
+    getGroupes(),
   ]);
+  // Groupes proposables : tous pour un admin ; seulement les siens pour un déposant.
+  const miens = Array.isArray(session?.groups) ? session.groups : [];
+  const groupesDispo = admin ? tousGroupes : tousGroupes.filter((g) => miens.includes(g.chemin));
 
   return (
     <div>
@@ -42,6 +47,7 @@ export default async function Deposer() {
         licenses={licenses}
         fields={METADATA_FIELDS}
         depositor={{ name: session.name, email: session.email }}
+        groupesDispo={groupesDispo}
       />
 
       {depots.length > 0 && (

@@ -30,8 +30,14 @@ function parseDelimited(text) {
   return { columns, sample };
 }
 
-export default function DepositForm({ admin, organizations, instanceOrg, licenses, fields, depositor }) {
+export default function DepositForm({ admin, organizations, instanceOrg, licenses, fields, depositor, groupesDispo = [] }) {
   const t = useT();
+  const [vis, setVis] = useState('private'); // admin : private | public | restreint
+  const [restreintUser, setRestreintUser] = useState(false); // déposant : réserver à des groupes
+  const [groupesSel, setGroupesSel] = useState([]);
+  const restreint = admin ? vis === 'restreint' : restreintUser;
+  const toggleGroupe = (chemin) => setGroupesSel((s) =>
+    s.includes(chemin) ? s.filter((c) => c !== chemin) : [...s, chemin]);
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [tags, setTags] = useState('');
@@ -181,16 +187,43 @@ export default function DepositForm({ admin, organizations, instanceOrg, license
             {organizations.map((o) => <option key={o.name} value={o.name}>{o.display_name || o.name}</option>)}
           </select>
           <label>{t('deposit.label_visibility')}</label>
-          <select name="visibility" defaultValue="private">
+          <select name="visibility" value={vis} onChange={(e) => setVis(e.target.value)}>
             <option value="private">{t('deposit.vis_private')}</option>
             <option value="public">{t('deposit.vis_public')}</option>
+            <option value="restreint">{t('deposit.vis_restricted')}</option>
           </select>
         </>
       ) : (
-        <p className="meta">
-          {t('deposit.private_note_before')} <strong>{t('deposit.private_note_strong')}</strong> {t('deposit.private_note_after', { org: instanceOrg })}
-        </p>
+        <>
+          <p className="meta">
+            {t('deposit.private_note_before')} <strong>{t('deposit.private_note_strong')}</strong> {t('deposit.private_note_after', { org: instanceOrg })}
+          </p>
+          {groupesDispo.length > 0 && (
+            <label className="case">
+              <input type="checkbox" checked={restreintUser}
+                onChange={(e) => setRestreintUser(e.target.checked)} />
+              {' '}{t('deposit.reserve_groups')}
+            </label>
+          )}
+        </>
       )}
+      {restreint && (
+        <div className="groupes-choix">
+          <p className="meta">{t('deposit.groups_help')}</p>
+          {groupesDispo.length === 0 ? (
+            <p className="meta">{t('deposit.groups_none')}</p>
+          ) : groupesDispo.map((g) => (
+            <label key={g.chemin} className="case">
+              <input type="checkbox" checked={groupesSel.includes(g.chemin)}
+                onChange={() => toggleGroupe(g.chemin)} />
+              {' '}{g.nom}
+            </label>
+          ))}
+        </div>
+      )}
+      {/* Transmis au backend : marque la restriction et la liste des chemins (bornés côté serveur). */}
+      <input type="hidden" name="restreint" value={restreint ? '1' : ''} />
+      <input type="hidden" name="groupes" value={groupesSel.join(',')} />
 
       <label>{t('deposit.label_file')}</label>
       {mounted

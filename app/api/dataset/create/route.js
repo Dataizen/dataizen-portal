@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getSession, isAdmin } from '../../../../lib/session';
+import { getSession, isAdmin, filtrerCheminsGroupes } from '../../../../lib/session';
 import { valuesToExtras } from '../../../../lib/metadata';
+import { getGroupes } from '../../../../lib/directus';
 import { notify } from '../../../../lib/notify';
 
 // Dépôt d'un jeu de données depuis le portail (utilisateur connecté).
@@ -51,19 +52,28 @@ export async function POST(request) {
   const exists = await ckan('package_show', { id: name });
   if (exists.ok) name = `${name}-${Math.random().toString(36).slice(2, 6)}`;
 
+  // Restriction au dépôt : « réservé à des groupes ». Bornée aux groupes dont le déposant
+  // est membre (un admin peut viser tout groupe de l'instance). Un jeu restreint est privé.
+  const veutRestreint = values.restreint === '1' || values.visibility === 'restreint';
+  const tousGroupes = veutRestreint ? (await getGroupes()).map((g) => g.chemin) : [];
+  const groupesChoisis = veutRestreint
+    ? filtrerCheminsGroupes(session, admin, values.groupes, tousGroupes) : [];
+  const restreint = groupesChoisis.length > 0;
+
   const created = await ckan('package_create', {
     name,
     title,
     notes: String(values.notes || '').slice(0, 5000),
     owner_org: org,
     license_id: values.license_id || 'notspecified',
-    private: admin ? values.visibility !== 'public' : true,
+    private: restreint ? true : (admin ? values.visibility !== 'public' : true),
     tags: String(values.tags || '').split(',').map((t) => t.trim()).filter(Boolean)
       .slice(0, 15).map((t) => ({ name: t.slice(0, 100) })),
     extras: [
       { key: 'depose_par', value: session.email },
       ...(session.name ? [{ key: 'depose_par_nom', value: session.name }] : []),
       { key: 'depose_via', value: `portail ${instanceOrg}` },
+      ...(restreint ? [{ key: 'groupes', value: JSON.stringify(groupesChoisis) }] : []),
       // Choix de l'assistant géo (volet A) : la chaîne CKAN produira une ressource web
       // dérivée (WGS84, simplifiée) au niveau demandé. La source reste inchangée.
       ...(values.geo_normalize === '1' ? [

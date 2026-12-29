@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getDataset, getDatasetPrivileged, previewDatastore, previewDatastorePrivileged, groupesDataset, CKAN_PUBLIC, listLicenses } from '../../../lib/ckan';
 import { detectGeo } from '../../../lib/geo';
-import { getReusesForDataset } from '../../../lib/directus';
+import { getReusesForDataset, getGroupes } from '../../../lib/directus';
 import { getSession, isAdmin, accesDonnees } from '../../../lib/session';
 import DemanderAcces from '../../../components/DemanderAcces';
 import { METADATA_FIELDS, extrasToObject, fieldLabel, optionLabelByValue } from '../../../lib/metadata';
@@ -141,6 +141,11 @@ export default async function FicheDataset({ params }) {
   const gristUrl = process.env.NEXT_PUBLIC_GRIST_URL;
   const canEdit = admin || isOwner;
   const licenses = canEdit ? await listLicenses() : [];
+  // Groupes proposables pour une restriction : tous ceux de l'instance pour un admin ;
+  // seulement les siens pour un déposant (il ne réserve qu'à des groupes dont il est membre).
+  const tousGroupes = canEdit ? await getGroupes() : [];
+  const miens = Array.isArray(session?.groups) ? session.groups : [];
+  const groupesDispo = admin ? tousGroupes : tousGroupes.filter((g) => miens.includes(g.chemin));
   // Outils géo post-dépôt (admin/déposant) : ressources GeoJSON SOURCE (hors dérivées web),
   // avec l'état de leur version web dérivée (geo_role/geo_source posés par la chaîne CKAN).
   const geoWebBySource = {};
@@ -229,6 +234,8 @@ export default async function FicheDataset({ params }) {
           isPrivate={!!d.private}
           licenses={licenses}
           licenseId={d.license_id || 'notspecified'}
+          groupesDispo={groupesDispo}
+          groupesActuels={groupes}
         />
       )}
       {canEdit && (

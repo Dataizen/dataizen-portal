@@ -678,5 +678,12 @@
   "dataset.requestAccessSending": "Envoi…",
   "dataset.requestAccessSent": "Demande envoyée",
   "dataset.requestAccessLogin": "Connectez-vous pour demander l'accès",
-  "dataset.requestAccessError": "Échec de l'envoi, réessayez"
+  "dataset.requestAccessError": "Échec de l'envoi, réessayez",
+  "edit.vis_restricted": "Réservé à des groupes",
+  "edit.groups_help": "Cochez les groupes dont les membres pourront accéder aux données.",
+  "edit.groups_none": "Aucun groupe disponible. Créez-en dans le back-office (Accès).",
+  "deposit.vis_restricted": "Réservé à des groupes",
+  "deposit.reserve_groups": "Réserver à des groupes (sinon brouillon privé)",
+  "deposit.groups_help": "Cochez les groupes dont les membres pourront accéder aux données.",
+  "deposit.groups_none": "Aucun groupe disponible pour vous."
 }

@@ -5,14 +5,16 @@ import { useState } from 'react';
 import { useT } from './I18nProvider';
 import { themeCode, fieldLabel, fieldPlaceholder, optionLabel } from '../lib/metadata';
 
-export default function EditDataset({ name, title, notes, tags, extras, fields, admin, isPrivate, licenses = [], licenseId }) {
+export default function EditDataset({ name, title, notes, tags, extras, fields, admin, isPrivate, licenses = [], licenseId, groupesDispo = [], groupesActuels = [] }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const restreintInitial = (groupesActuels || []).length > 0;
   const [values, setValues] = useState({
     title: title || '',
     notes: notes || '',
     tags: (tags || []).join(', '),
-    visibility: isPrivate ? 'private' : 'public',
+    visibility: restreintInitial ? 'restreint' : (isPrivate ? 'private' : 'public'),
+    groupes: groupesActuels || [],
     license_id: licenseId || 'notspecified',
     // le thème peut être stocké en ancien libellé FR (non migré) : on le normalise en
     // code EU pour qu'il corresponde à une option du menu.
@@ -102,14 +104,30 @@ export default function EditDataset({ name, title, notes, tags, extras, fields, 
           </select>
         </>
       )}
-      {admin && (
-        <>
-          <label>{t('edit.label_visibility')}</label>
-          <select value={values.visibility} onChange={set('visibility')}>
-            <option value="private">{t('edit.vis_private')}</option>
-            <option value="public">{t('edit.vis_public')}</option>
-          </select>
-        </>
+      <label>{t('edit.label_visibility')}</label>
+      <select value={values.visibility} onChange={set('visibility')}>
+        <option value="private">{t('edit.vis_private')}</option>
+        {admin && <option value="public">{t('edit.vis_public')}</option>}
+        <option value="restreint">{t('edit.vis_restricted')}</option>
+      </select>
+      {values.visibility === 'restreint' && (
+        <div className="groupes-choix">
+          <p className="meta">{t('edit.groups_help')}</p>
+          {groupesDispo.length === 0 ? (
+            <p className="meta">{t('edit.groups_none')}</p>
+          ) : groupesDispo.map((g) => (
+            <label key={g.chemin} className="case">
+              <input type="checkbox" checked={values.groupes.includes(g.chemin)}
+                onChange={(e) => setValues((v) => ({
+                  ...v,
+                  groupes: e.target.checked
+                    ? [...v.groupes, g.chemin]
+                    : v.groupes.filter((c) => c !== g.chemin),
+                }))} />
+              {' '}{g.nom}
+            </label>
+          ))}
+        </div>
       )}
       <p>
         <button className="bouton-admin" onClick={save}>{t('edit.save')}</button>{' '}

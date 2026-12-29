@@ -644,5 +644,12 @@
   "dataset.requestAccessSending": "Sending…",
   "dataset.requestAccessSent": "Request sent",
   "dataset.requestAccessLogin": "Sign in to request access",
-  "dataset.requestAccessError": "Sending failed, try again"
+  "dataset.requestAccessError": "Sending failed, try again",
+  "edit.vis_restricted": "Restricted to groups",
+  "edit.groups_help": "Tick the groups whose members may access the data.",
+  "edit.groups_none": "No group available. Create one in the back-office (Access).",
+  "deposit.vis_restricted": "Restricted to groups",
+  "deposit.reserve_groups": "Reserve to groups (otherwise a private draft)",
+  "deposit.groups_help": "Tick the groups whose members may access the data.",
+  "deposit.groups_none": "No group available for you."
 }
