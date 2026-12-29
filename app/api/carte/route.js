@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server';
+import { getSession, isAdmin, accesDonnees } from '../../../lib/session';
+import { groupesDataset } from '../../../lib/ckan';
 
 // Points d'une ressource datastore pour la carte (proxy serveur : pas de CORS,
 // pas de token exposé). Détecte latitude/longitude et renvoie les attributs
 // (8 premiers champs) pour les infobulles et les couches.
+// Accès : jeu public -> tout le monde ; jeu privé -> réservé (jeu restreint : membre
+// d'un groupe autorisé, admin ou déposant ; brouillon : admin ou déposant).
 const CKAN = process.env.CKAN_INTERNAL_URL || 'http://ckan:5000';
+const TOKEN = process.env.CKAN_EDIT_TOKEN;
 const LAT = ['latitude', 'lat', 'y_lat'];
 const LON = ['longitude', 'lon', 'lng', 'x_lon'];
 // Colonnes portant une géométrie (GeoJSON ou WKT) : une donnée du catalogue
@@ -38,8 +43,29 @@ export async function GET(request) {
   if (!/^[a-f0-9-]{36}$/.test(rid)) {
     return NextResponse.json({ error: 'ressource invalide' }, { status: 400 });
   }
+  // Autorisation sur le jeu parent (verrou de la carte pour les jeux privés).
+  const rs = await fetch(`${CKAN}/api/3/action/resource_show?id=${rid}`,
+    { headers: { Authorization: TOKEN }, cache: 'no-store' });
+  if (!rs.ok) return NextResponse.json({ error: 'ressource introuvable' }, { status: 404 });
+  const resMeta = (await rs.json()).result;
+  const ps = await fetch(`${CKAN}/api/3/action/package_show?id=${resMeta.package_id}`,
+    { headers: { Authorization: TOKEN }, cache: 'no-store' });
+  if (!ps.ok) return NextResponse.json({ error: 'jeu introuvable' }, { status: 404 });
+  const pkg = (await ps.json()).result;
+  if (pkg.private) {
+    const session = await getSession();
+    const deposant = (pkg.extras || []).find((e) => (e.key || e.name) === 'depose_par')?.value;
+    const groupes = groupesDataset(pkg);
+    const ok = groupes.length > 0
+      ? accesDonnees(session, groupes, deposant)
+      : (!!session && (isAdmin(session) || deposant === session.email));
+    if (!ok) return NextResponse.json({ error: 'non autorisé' }, { status: 403 });
+  }
+  // titre lisible : celui du jeu plutôt que le nom du fichier
+  const titre = pkg.title || resMeta.name || '';
+
   const r = await fetch(`${CKAN}/api/3/action/datastore_search?resource_id=${rid}&limit=2000`,
-    { next: { revalidate: 300 } });
+    pkg.private ? { headers: { Authorization: TOKEN }, cache: 'no-store' } : { next: { revalidate: 300 } });
   if (!r.ok) return NextResponse.json({ error: 'datastore indisponible' }, { status: 502 });
   const { result } = await r.json();
   const fields = result.fields.map((f) => f.id).filter((f) => f !== '_id');
@@ -47,18 +73,6 @@ export async function GET(request) {
   const flon = fields.find((f) => LON.includes(f.toLowerCase()));
   const fgeom = fields.find((f) => GEOM.includes(f.toLowerCase()));
   if (!flat && !flon && !fgeom) return NextResponse.json({ points: [], attrs: [] });
-
-  // nom de la ressource et du dataset (titre de couche)
-  let titre = '';
-  try {
-    const rr = await fetch(`${CKAN}/api/3/action/resource_show?id=${rid}`, { next: { revalidate: 3600 } });
-    if (rr.ok) {
-      const res = (await rr.json()).result;
-      // titre lisible : celui du jeu de données plutôt que le nom du fichier
-      const pk = await fetch(`${CKAN}/api/3/action/package_show?id=${res.package_id}`, { next: { revalidate: 3600 } });
-      titre = (pk.ok && (await pk.json()).result?.title) || res.name || '';
-    }
-  } catch { /* optionnel */ }
 
   // Priorité à une colonne géométrie (polygones/lignes/points) : la couche est
   // rendue en GeoJSON. Sinon on retombe sur des points lat/lon.

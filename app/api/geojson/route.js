@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
+import { getSession, isAdmin, accesDonnees } from '../../../lib/session';
+import { groupesDataset } from '../../../lib/ckan';
 
 // Proxy du fichier GeoJSON d'une ressource CKAN (même origine pour le navigateur,
 // et masque le stockage interne). Sert les contours territoriaux et les couches
 // d'urbanisme (PLU, cadastre, bâtiments) du catalogue.
+//
+// Accès : jeu public -> tout le monde ; jeu privé -> réservé (jeu restreint : membre
+// d'un groupe autorisé, admin ou déposant ; brouillon : admin ou déposant). La donnée
+// privée est lue côté serveur avec le jeton de service, jamais exposé au navigateur.
 //
 // Stratégie de volume : certaines ressources sont lourdes (cadastre ~60 Mo, BD
 // TOPO ~52 Mo) et ne peuvent pas être chargées d'un coup dans le navigateur.
@@ -47,14 +53,34 @@ export async function GET(request) {
     const v = bp.split(',').map(Number);
     if (v.length === 4 && v.every(Number.isFinite)) bbox = v;
   }
+  const TOKEN = process.env.CKAN_EDIT_TOKEN;
   try {
-    const rs = await fetch(`${CKAN}/api/3/action/resource_show?id=${rid}`, { next: { revalidate: 600 } });
+    const rs = await fetch(`${CKAN}/api/3/action/resource_show?id=${rid}`,
+      { headers: { Authorization: TOKEN }, cache: 'no-store' });
     if (!rs.ok) return NextResponse.json({ error: 'ressource introuvable' }, { status: 404 });
-    const url = (await rs.json()).result?.url;
+    const res = (await rs.json()).result;
+    const url = res?.url;
     if (!url) return NextResponse.json({ error: 'pas de fichier' }, { status: 404 });
-    // le fichier est servi par CKAN ; on le récupère côté serveur (URL interne)
+    // Autorisation sur le jeu parent (verrou des surfaces géo pour les jeux privés).
+    const ps = await fetch(`${CKAN}/api/3/action/package_show?id=${res.package_id}`,
+      { headers: { Authorization: TOKEN }, cache: 'no-store' });
+    if (!ps.ok) return NextResponse.json({ error: 'jeu introuvable' }, { status: 404 });
+    const pkg = (await ps.json()).result;
+    if (pkg.private) {
+      const session = await getSession();
+      const deposant = (pkg.extras || []).find((e) => (e.key || e.name) === 'depose_par')?.value;
+      const groupes = groupesDataset(pkg);
+      const ok = groupes.length > 0
+        ? accesDonnees(session, groupes, deposant)
+        : (!!session && (isAdmin(session) || deposant === session.email));
+      if (!ok) return NextResponse.json({ error: 'non autorisé' }, { status: 403 });
+    }
+    // le fichier est servi par CKAN ; on le récupère côté serveur (URL interne).
+    // Jeu privé : lecture authentifiée et non mise en cache ; public : cache 600 s.
     const interne = url.replace(/^https?:\/\/[^/]+/, CKAN);
-    const r = await fetch(interne, { next: { revalidate: 600 } });
+    const r = await fetch(interne, pkg.private
+      ? { headers: { Authorization: TOKEN }, cache: 'no-store' }
+      : { next: { revalidate: 600 } });
     if (!r.ok) return NextResponse.json({ error: 'fichier indisponible' }, { status: 502 });
     const gj = await r.json().catch(() => null);
     if (!gj) return NextResponse.json({ error: 'GeoJSON invalide' }, { status: 502 });
