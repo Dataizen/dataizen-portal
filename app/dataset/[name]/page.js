@@ -242,7 +242,7 @@ export default async function FicheDataset({ params }) {
         <p style={{ marginTop: '.5rem' }}>
           <QualityPanel name={d.name} />{' '}
           <TerritoryLink name={d.name} adminUrl={process.env.NEXT_PUBLIC_ADMIN_URL} />
-          {admin && d.private && <> <ValidateButton name={d.name} /></>}
+          {admin && d.private && <> <ValidateButton name={d.name} restreint={restreint} /></>}
         </p>
       )}
       {canEdit && resDatastore && (
